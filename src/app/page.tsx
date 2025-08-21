@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User } from 'lucide-react';
-import { chat } from "@/ai/flows/chat";
+import { historyChat } from "@/ai/flows/history-chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -62,7 +62,7 @@ export default function Home() {
     setQuery("");
 
     try {
-      const result = await chat(query);
+      const result = await historyChat({ history: messages, prompt: query });
       setMessages([...newMessages, { role: 'model', content: result }]);
     } catch (error) {
       console.error("Error fetching chat response:", error);
