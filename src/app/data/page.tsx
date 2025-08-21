@@ -6,11 +6,14 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { HelpCircle, Upload } from 'lucide-react';
 import { format } from 'date-fns';
+import Link from 'next/link';
+import { Button } from "@/components/ui/button";
 
 type HistoryItem = {
   type: 'question' | 'upload';
   content: string;
   timestamp: string;
+  id?: string;
 };
 
 export default function DataPage() {
@@ -48,13 +51,20 @@ export default function DataPage() {
               {history.length > 0 ? (
                 history.map((item, index) => (
                   <TableRow key={index}>
-                    <TableCell className="font-medium flex items-center gap-2">
-                      {item.type === 'question' ? (
-                        <HelpCircle className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Upload className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      {item.content}
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        {item.type === 'question' ? (
+                          <>
+                            <HelpCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                            <span>{item.content}</span>
+                          </>
+                        ) : (
+                           <Link href={`/study/${item.id}`} className="flex items-center gap-2 hover:underline">
+                             <Upload className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                             <span>{item.content}</span>
+                           </Link>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
                       {format(new Date(item.timestamp), "yyyy-MM-dd HH:mm")}

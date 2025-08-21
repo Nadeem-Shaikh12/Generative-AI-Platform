@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 type TutorMessage = {
@@ -217,18 +218,30 @@ function TutorComponent({ context }: { context: string }) {
 export default function StudyPage({ params }: { params: { id: string } }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const data = sessionStorage.getItem('studyGuide');
-    if (data) {
-      try {
-        setStudyGuide(JSON.parse(data));
-      } catch (e) {
-        console.error("Failed to parse study guide from session storage", e);
-      }
+    if (params.id) {
+        const storedGuides = localStorage.getItem('studyGuides');
+        if (storedGuides) {
+            try {
+                const guides = JSON.parse(storedGuides);
+                const guide = guides[params.id];
+                if (guide) {
+                    setStudyGuide(guide);
+                } else {
+                    setError("Study guide not found. It may have been deleted or the link is incorrect.");
+                }
+            } catch (e) {
+                console.error("Failed to parse study guides from local storage", e);
+                setError("Could not load study guide due to a technical issue.");
+            }
+        } else {
+             setError("No study guides found. Please upload a document to create one.");
+        }
     }
     setLoading(false);
-  }, []);
+  }, [params.id]);
 
   if (loading) {
     return (
@@ -238,15 +251,18 @@ export default function StudyPage({ params }: { params: { id: string } }) {
     );
   }
 
-  if (!studyGuide) {
+  if (error || !studyGuide) {
     return (
       <main className="flex-1 p-4 md:p-6">
         <Card>
           <CardHeader>
-            <CardTitle>No Study Guide Found</CardTitle>
+            <CardTitle>Error Loading Study Guide</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>Please upload a document to generate a new study guide.</p>
+            <p className="text-destructive mb-4">{error || "An unknown error occurred."}</p>
+            <Button asChild>
+                <Link href="/upload">Upload a New Document</Link>
+            </Button>
           </CardContent>
         </Card>
       </main>

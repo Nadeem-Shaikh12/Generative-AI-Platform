@@ -7,13 +7,14 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { UploadCloud, File, X, LoaderCircle, Upload } from "lucide-react";
 import { useRouter } from 'next/navigation';
-import { summarizePdf } from '@/ai/flows/summarize';
+import { summarizePdf, StudyGuide } from '@/ai/flows/summarize';
 import { useToast } from '@/hooks/use-toast';
 
 type HistoryItem = {
   type: 'question' | 'upload';
   content: string;
   timestamp: string;
+  id?: string;
 };
 
 
@@ -42,17 +43,27 @@ export default function UploadPage() {
     noKeyboard: true,
   });
 
-  const saveUploadToHistory = (fileName: string) => {
+  const saveUploadToHistory = (fileName: string, guideId: string) => {
     const storedHistory = localStorage.getItem("studyHistory");
     const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
     const newHistoryItem: HistoryItem = {
       type: 'upload',
       content: fileName,
       timestamp: new Date().toISOString(),
+      id: guideId,
     };
     const updatedHistory = [newHistoryItem, ...history];
     localStorage.setItem("studyHistory", JSON.stringify(updatedHistory));
   };
+  
+  const saveStudyGuide = (guide: StudyGuide): string => {
+      const guideId = `guide_${new Date().getTime()}`;
+      const storedGuides = localStorage.getItem("studyGuides");
+      const guides = storedGuides ? JSON.parse(storedGuides) : {};
+      guides[guideId] = guide;
+      localStorage.setItem("studyGuides", JSON.stringify(guides));
+      return guideId;
+  }
 
   const handleGenerate = async () => {
     if (file) {
@@ -65,10 +76,10 @@ export default function UploadPage() {
           
           const studyGuide = await summarizePdf({ fileDataUri, fileName: file.name });
 
-          sessionStorage.setItem('studyGuide', JSON.stringify(studyGuide));
-          saveUploadToHistory(file.name);
+          const guideId = saveStudyGuide(studyGuide);
+          saveUploadToHistory(file.name, guideId);
           
-          router.push(`/study/1`);
+          router.push(`/study/${guideId}`);
         };
         reader.onerror = (error) => {
           console.error('Error reading file:', error);
