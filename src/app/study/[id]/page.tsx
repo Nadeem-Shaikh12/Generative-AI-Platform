@@ -4,8 +4,8 @@
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, FlipHorizontal, Check, RotateCcw } from 'lucide-react';
-import type { StudyGuide, Quiz, Flashcard } from "@/ai/flows/summarize";
+import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, GitFork } from 'lucide-react';
+import type { StudyGuide, Quiz, MindMapNode } from "@/ai/flows/summarize";
 import { askTutor } from "@/ai/flows/tutor";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -14,121 +14,48 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 type TutorMessage = {
   role: 'user' | 'model';
   content: string;
 };
-type FlashcardStatus = 'unseen' | 'review' | 'got-it';
+
+function MindMapNodeComponent({ node }: { node: MindMapNode }) {
+  return (
+    <div className="ml-6 pl-4 border-l border-border">
+      <div className="flex items-center gap-2">
+        <GitFork className="h-4 w-4 text-muted-foreground" />
+        <span className="font-semibold">{node.title}</span>
+      </div>
+      {node.children && node.children.length > 0 && (
+        <div className="mt-2 space-y-2">
+          {node.children.map((child, index) => (
+            <MindMapNodeComponent key={index} node={child} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 
-function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
-    const [flipped, setFlipped] = useState<Record<number, boolean>>({});
-    const [statuses, setStatuses] = useState<Record<number, FlashcardStatus>>({});
-
-     useEffect(() => {
-        const initialStatuses: Record<number, FlashcardStatus> = {};
-        flashcards.forEach((_, index) => {
-            initialStatuses[index] = 'unseen';
-        });
-        setStatuses(initialStatuses);
-    }, [flashcards]);
-
-    const toggleFlip = (index: number) => {
-        setFlipped(prev => ({...prev, [index]: !prev[index]}));
-    };
-
-    const handleStatusChange = (index: number, status: 'review' | 'got-it') => {
-        setStatuses(prev => ({...prev, [index]: status}));
-    };
-
-    const getCardClassName = (index: number) => {
-        switch (statuses[index]) {
-            case 'got-it':
-                return 'border-green-500';
-            case 'review':
-                return 'border-yellow-500';
-            default:
-                return '';
-        }
-    };
-
-
+function MindMapComponent({ mindMap }: { mindMap: MindMapNode }) {
     return (
-        <>
-            <Carousel className="w-full max-w-lg mx-auto">
-                <CarouselContent>
-                    {flashcards.map((card, index) => (
-                        <CarouselItem key={index}>
-                            <div className="p-1">
-                                <div className="perspective-1000 h-64" onClick={() => toggleFlip(index)}>
-                                    <div
-                                        className={cn(
-                                            "relative w-full h-full transform-style-3d transition-transform duration-700 cursor-pointer",
-                                            flipped[index] ? 'rotate-y-180' : ''
-                                        )}
-                                    >
-                                        <Card
-                                            className={cn(
-                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2",
-                                                getCardClassName(index)
-                                            )}
-                                        >
-                                            <p className="text-xl font-semibold">{card.front}</p>
-                                        </Card>
-                                        <Card
-                                            className={cn(
-                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 rotate-y-180",
-                                                getCardClassName(index)
-                                            )}
-                                        >
-                                            <p className="text-lg">{card.back}</p>
-                                        </Card>
-                                    </div>
-                                </div>
-                                <div className="mt-4 flex justify-center gap-4">
-                                    <Button
-                                      variant="outline"
-                                      onClick={() => handleStatusChange(index, 'review')}
-                                      disabled={statuses[index] !== 'unseen'}
-                                    >
-                                      <RotateCcw className="mr-2 h-4 w-4" /> Need to Review
-                                    </Button>
-                                    <Button
-                                      onClick={() => handleStatusChange(index, 'got-it')}
-                                      disabled={statuses[index] !== 'unseen'}
-                                      className="bg-green-600 hover:bg-green-700"
-                                    >
-                                      <Check className="mr-2 h-4 w-4" /> Got It!
-                                    </Button>
-                                </div>
-                            </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-            </Carousel>
-            <style jsx>{`
-                .perspective-1000 {
-                    perspective: 1000px;
-                }
-                .transform-style-3d {
-                    transform-style: preserve-3d;
-                }
-                .backface-hidden {
-                    backface-visibility: hidden;
-                    -webkit-backface-visibility: hidden;
-                }
-                .rotate-y-180 {
-                    transform: rotateY(180deg);
-                }
-            `}</style>
-        </>
+        <div>
+            <div className="flex items-center gap-2 mb-4">
+                <GitFork className="h-6 w-6 text-primary" />
+                <h2 className="text-xl font-bold">{mindMap.title}</h2>
+            </div>
+            <div className="space-y-2">
+            {mindMap.children.map((child, index) => (
+                <MindMapNodeComponent key={index} node={child} />
+            ))}
+            </div>
+        </div>
     );
 }
+
 
 function QuizComponent({ quiz }: { quiz: Quiz }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
@@ -341,14 +268,14 @@ export default function StudyPage({ params }: { params: { id: string } }) {
             <ClipboardCheck className="mr-2" />
             Quiz
           </TabsTrigger>
-           <TabsTrigger value="flashcards">
-            <FlipHorizontal className="mr-2" />
-            Flashcards
+           <TabsTrigger value="mindmap">
+            <GitFork className="mr-2" />
+            Mind Map
           </TabsTrigger>
           <TabsTrigger value="tutor">
             <BrainCircuit className="mr-2" />
             AI Tutor
-          </TabsTrigger>
+          </TabsT_rigger>
         </TabsList>
         <TabsContent value="summary">
           <Card>
@@ -370,17 +297,17 @@ export default function StudyPage({ params }: { params: { id: string } }) {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="flashcards">
+        <TabsContent value="mindmap">
           <Card>
             <CardHeader>
-              <CardTitle>Flashcards</CardTitle>
-              <CardDescription>Click on a card to flip it. Mark your progress below each card.</CardDescription>
+              <CardTitle>Mind Map</CardTitle>
+              <CardDescription>A visual representation of the key concepts in your document.</CardDescription>
             </CardHeader>
             <CardContent>
-              {studyGuide.flashcards && studyGuide.flashcards.length > 0 ? (
-                <FlashcardComponent flashcards={studyGuide.flashcards} />
+              {studyGuide.mindMap ? (
+                <MindMapComponent mindMap={studyGuide.mindMap} />
               ) : (
-                <p>No flashcards were generated for this document.</p>
+                <p>No mind map was generated for this document.</p>
               )}
             </CardContent>
           </Card>

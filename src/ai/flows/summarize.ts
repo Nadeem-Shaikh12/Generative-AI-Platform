@@ -3,7 +3,7 @@
 /**
  * @fileOverview A flow for generating study guides from documents.
  * 
- * - summarizePdf - Generates a summary, a quiz, and flashcards from a document file.
+ * - summarizePdf - Generates a summary, a quiz, and a mind map from a document file.
  * - SummarizePdfInput - The input type for the summarizePdf function.
  * - StudyGuide - The output type for the summarizePdf function.
  */
@@ -30,12 +30,15 @@ const QuizQuestionSchema = z.object({
 
 export type Quiz = z.infer<typeof StudyGuideSchema.shape.quiz>;
 
-const FlashcardSchema = z.object({
-  front: z.string().describe('The front of the flashcard, typically a key term or concept.'),
-  back: z.string().describe('The back of the flashcard, with the definition or explanation.'),
+const MindMapNodeSchema: z.ZodType<MindMapNode> = z.object({
+  title: z.string().describe('The title of the mind map node.'),
+  children: z.array(z.lazy(() => MindMapNodeSchema)).describe('An array of child nodes.'),
 });
 
-export type Flashcard = z.infer<typeof FlashcardSchema>;
+export type MindMapNode = {
+  title: string;
+  children: MindMapNode[];
+};
 
 const StudyGuideSchema = z.object({
   fileName: z.string().describe("The name of the source file."),
@@ -45,9 +48,9 @@ const StudyGuideSchema = z.object({
       .array(QuizQuestionSchema)
       .describe('An array of 10 quiz questions based on the document.'),
   }).describe('A 10-question multiple-choice quiz.'),
-  flashcards: z
-    .array(FlashcardSchema)
-    .describe('An array of 15-20 flashcards covering the key terms and concepts from the document.'),
+  mindMap: MindMapNodeSchema.describe(
+    'A hierarchical mind map of the key concepts in the document. It should have a central root topic and branching sub-topics.'
+  ),
 });
 export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 
@@ -64,9 +67,7 @@ const studyGuidePrompt = ai.definePrompt({
 Analyze the provided document and create a comprehensive study guide containing three parts:
 1.  **Summary**: A detailed summary of the key concepts, main points, and important information in the document.
 2.  **Quiz**: A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
-3.  **Flashcards**: A set of 15-20 flashcards. Use Natural Language Processing to extract the most important key information. For each flashcard:
-    - The 'front' must contain a single key term or concept from the document.
-    - The 'back' must contain a concise but thorough definition or explanation of that term, based *only* on the information present in the document.
+3.  **Mind Map**: A hierarchical mind map representing the key concepts and their relationships. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
 
 Document to analyze: {{media url=fileDataUri}}
 `,
