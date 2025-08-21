@@ -12,81 +12,143 @@ import {ai} from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
+// Input Schema
 const SummarizePdfInputSchema = z.object({
   fileDataUri: z
     .string()
     .describe(
       "A document file (PDF, DOCX, TXT), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-    fileName: z.string().describe("The name of the file."),
+  fileName: z.string().describe("The name of the file."),
 });
 export type SummarizePdfInput = z.infer<typeof SummarizePdfInputSchema>;
 
 
+// Quiz-related Schemas and Types
 const QuizQuestionSchema = z.object({
   question: z.string().describe('The quiz question.'),
   options: z.array(z.string()).describe('An array of 4 multiple-choice options.'),
   correctAnswerIndex: z.number().describe('The 0-based index of the correct answer in the options array.'),
 });
+const QuizSchema = z.object({
+    questions: z
+      .array(QuizQuestionSchema)
+      .describe('An array of 10 quiz questions based on the document.'),
+});
+export type Quiz = z.infer<typeof QuizSchema>;
 
-export type Quiz = z.infer<typeof StudyGuideSchema.shape.quiz>;
-
+// MindMap-related Schemas and Types
 const MindMapNodeSchema: z.ZodType<MindMapNode> = z.object({
   title: z.string().describe('The title of the mind map node.'),
   children: z.array(z.lazy(() => MindMapNodeSchema)).describe('An array of child nodes.'),
 });
-
 export type MindMapNode = {
   title: string;
   children: MindMapNode[];
 };
 
+// Main Study Guide Schema
 const StudyGuideSchema = z.object({
   fileName: z.string().describe("The name of the source file."),
   summary: z.string().describe('A comprehensive summary of the document.'),
-  quiz: z.object({
-    questions: z
-      .array(QuizQuestionSchema)
-      .describe('An array of 10 quiz questions based on the document.'),
-  }).describe('A 10-question multiple-choice quiz.'),
+  quiz: QuizSchema.describe('A 10-question multiple-choice quiz.'),
   mindMap: MindMapNodeSchema.describe(
-    'A hierarchical mind map of the key concepts in the document. It should have a central root topic and branching sub-topics.'
+    'A hierarchical mind map of the key concepts in the document.'
   ),
 });
 export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 
+
+// Main exported function that runs the flows in parallel
 export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide> {
-  return summarizePdfFlow(input);
+  const [summary, quiz, mindMap] = await Promise.all([
+    summaryFlow(input),
+    quizFlow(input),
+    mindMapFlow(input)
+  ]);
+
+  if (!summary || !quiz || !mindMap) {
+    throw new Error("Failed to generate one or more parts of the study guide.");
+  }
+
+  return {
+    fileName: input.fileName,
+    summary,
+    quiz,
+    mindMap,
+  };
 }
 
-const studyGuidePrompt = ai.definePrompt({
-  name: 'studyGuidePrompt',
-  input: {schema: SummarizePdfInputSchema},
-  output: {schema: StudyGuideSchema},
-  model: googleAI.model('gemini-1.5-flash'),
-  prompt: `You are an expert AI-powered tool that automates the creation of study materials from educational documents. Your goal is to make learning more efficient and engaging.
 
-Analyze the provided document and create a comprehensive study guide containing three parts:
-1.  **Summary**: A detailed summary of the key concepts, main points, and important information found ONLY in the document.
-2.  **Quiz**: A 10-question multiple-choice quiz based ONLY on the document content. Each question must have exactly 4 options.
-3.  **Mind Map**: Based ONLY on the provided document, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+// 1. Summary Generation Flow
+const summaryPrompt = ai.definePrompt({
+    name: 'summaryPrompt',
+    input: {schema: SummarizePdfInputSchema},
+    output: {schema: z.string()},
+    model: googleAI.model('gemini-1.5-flash'),
+    prompt: `Analyze the provided document and create a comprehensive summary of the key concepts, main points, and important information found ONLY in the document.
 
-Document to analyze: {{media url=fileDataUri}}
-`,
+Document to analyze: {{media url=fileDataUri}}`
 });
 
-const summarizePdfFlow = ai.defineFlow(
+const summaryFlow = ai.defineFlow(
   {
-    name: 'summarizePdfFlow',
+    name: 'summaryFlow',
     inputSchema: SummarizePdfInputSchema,
-    outputSchema: StudyGuideSchema,
+    outputSchema: z.string(),
   },
   async (input) => {
-    const {output} = await studyGuidePrompt(input);
+    const {output} = await summaryPrompt(input);
+    if (!output) throw new Error("Summary generation failed.");
+    return output;
+  }
+);
 
-    if (!output) {
-        throw new Error("Failed to generate study guide.");
-    }
-    return { ...output, fileName: input.fileName };
+
+// 2. Quiz Generation Flow
+const quizPrompt = ai.definePrompt({
+    name: 'quizPrompt',
+    input: {schema: SummarizePdfInputSchema},
+    output: {schema: QuizSchema},
+    model: googleAI.model('gemini-1.5-flash'),
+    prompt: `You are an expert educator. Based ONLY on the provided document, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
+
+Document to analyze: {{media url=fileDataUri}}`
+});
+
+const quizFlow = ai.defineFlow(
+  {
+    name: 'quizFlow',
+    inputSchema: SummarizePdfInputSchema,
+    outputSchema: QuizSchema,
+  },
+  async (input) => {
+    const {output} = await quizPrompt(input);
+    if (!output) throw new Error("Quiz generation failed.");
+    return output;
+  }
+);
+
+// 3. Mind Map Generation Flow
+const mindMapPrompt = ai.definePrompt({
+    name: 'mindMapPrompt',
+    input: {schema: SummarizePdfInputSchema},
+    output: {schema: MindMapNodeSchema},
+    model: googleAI.model('gemini-1.5-flash'),
+    prompt: `Based ONLY on the provided document, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+
+Document to analyze: {{media url=fileDataUri}}`
+});
+
+const mindMapFlow = ai.defineFlow(
+  {
+    name: 'mindMapFlow',
+    inputSchema: SummarizePdfInputSchema,
+    outputSchema: MindMapNodeSchema,
+  },
+  async (input) => {
+    const {output} = await mindMapPrompt(input);
+    if (!output) throw new Error("Mind map generation failed.");
+    return output;
   }
 );
