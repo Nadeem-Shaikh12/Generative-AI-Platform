@@ -27,6 +27,8 @@ const QuizQuestionSchema = z.object({
   correctAnswerIndex: z.number().describe('The 0-based index of the correct answer in the options array.'),
 });
 
+export type Quiz = z.infer<typeof StudyGuideSchema.shape.quiz>;
+
 const StudyGuideSchema = z.object({
   fileName: z.string().describe("The name of the source file."),
   summary: z.string().describe('A comprehensive summary of the document.'),
