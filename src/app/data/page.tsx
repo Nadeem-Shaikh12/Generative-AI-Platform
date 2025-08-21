@@ -4,10 +4,9 @@
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { HelpCircle, Upload } from 'lucide-react';
+import { HelpCircle, Upload, LoaderCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import Link from 'next/link';
-import { Button } from "@/components/ui/button";
 
 type HistoryItem = {
   type: 'question' | 'upload';
@@ -18,18 +17,22 @@ type HistoryItem = {
 
 export default function DataPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setIsMounted(true);
     const storedHistory = localStorage.getItem("studyHistory");
     if (storedHistory) {
       setHistory(JSON.parse(storedHistory));
     }
+    setLoading(false);
   }, []);
 
-  if (!isMounted) {
-    return null; 
+  if (loading) {
+    return (
+        <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
+            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+        </main>
+    );
   }
 
   return (
