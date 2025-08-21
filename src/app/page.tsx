@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search, LoaderCircle, Bot } from 'lucide-react';
 import { chat } from "@/ai/flows/chat";
+import ReactMarkdown from "react-markdown";
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -69,7 +70,7 @@ export default function Home() {
               <div className="flex items-start gap-4">
                 <Bot className="h-6 w-6 text-primary" />
                 <div className="prose prose-sm max-w-none text-foreground">
-                  {response}
+                  <ReactMarkdown>{response}</ReactMarkdown>
                 </div>
               </div>
             </CardContent>
