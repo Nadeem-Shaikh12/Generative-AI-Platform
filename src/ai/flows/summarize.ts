@@ -2,7 +2,7 @@
 /**
  * @fileOverview A flow for generating study guides from PDFs.
  * 
- * - summarizePdf - Generates a summary and a quiz from a PDF file.
+ * - summarizePdf - Generates a summary, a quiz, and flashcards from a PDF file.
  * - SummarizePdfInput - The input type for the summarizePdf function.
  * - StudyGuide - The output type for the summarizePdf function.
  */
@@ -29,6 +29,13 @@ const QuizQuestionSchema = z.object({
 
 export type Quiz = z.infer<typeof StudyGuideSchema.shape.quiz>;
 
+const FlashcardSchema = z.object({
+  front: z.string().describe('The front of the flashcard, typically a key term or concept.'),
+  back: z.string().describe('The back of the flashcard, with the definition or explanation.'),
+});
+
+export type Flashcard = z.infer<typeof FlashcardSchema>;
+
 const StudyGuideSchema = z.object({
   fileName: z.string().describe("The name of the source file."),
   summary: z.string().describe('A comprehensive summary of the document.'),
@@ -37,6 +44,9 @@ const StudyGuideSchema = z.object({
       .array(QuizQuestionSchema)
       .describe('An array of 10 quiz questions based on the document.'),
   }).describe('A 10-question multiple-choice quiz.'),
+  flashcards: z
+    .array(FlashcardSchema)
+    .describe('An array of 15-20 flashcards covering the key terms and concepts from the document.'),
 });
 export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 
@@ -50,9 +60,10 @@ const studyGuidePrompt = ai.definePrompt({
   output: {schema: StudyGuideSchema},
   prompt: `You are an expert educator and study assistant. Your task is to analyze the provided document and create a comprehensive study guide from it.
 
-The study guide must contain two parts:
+The study guide must contain three parts:
 1.  A detailed summary of the key concepts, main points, and important information in the document.
 2.  A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
+3.  A set of 15-20 flashcards, each with a key term on the front and a concise definition on the back.
 
 Document to analyze: {{media url=fileDataUri}}
 `,

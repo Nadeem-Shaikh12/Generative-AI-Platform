@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send } from 'lucide-react';
-import type { StudyGuide, Quiz } from "@/ai/flows/summarize";
+import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, FlipHorizontal } from 'lucide-react';
+import type { StudyGuide, Quiz, Flashcard } from "@/ai/flows/summarize";
 import { askTutor } from "@/ai/flows/tutor";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 
@@ -20,6 +21,56 @@ type TutorMessage = {
   role: 'user' | 'model';
   content: string;
 };
+
+function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
+    const [flipped, setFlipped] = useState<Record<number, boolean>>({});
+
+    const toggleFlip = (index: number) => {
+        setFlipped(prev => ({...prev, [index]: !prev[index]}));
+    };
+
+    return (
+        <Carousel className="w-full max-w-lg mx-auto">
+            <CarouselContent>
+                {flashcards.map((card, index) => (
+                    <CarouselItem key={index}>
+                        <div className="p-1">
+                            <Card 
+                                className="h-64 flex items-center justify-center text-center p-6 cursor-pointer transform-style-3d transition-transform duration-500"
+                                onClick={() => toggleFlip(index)}
+                                style={{ transform: flipped[index] ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
+                            >
+                                <div className="absolute w-full h-full backface-hidden flex items-center justify-center">
+                                    <p className="text-xl font-semibold">{card.front}</p>
+                                </div>
+                                <div className="absolute w-full h-full backface-hidden transform rotate-y-180 flex items-center justify-center">
+                                    <p className="text-lg">{card.back}</p>
+                                </div>
+                            </Card>
+                        </div>
+                    </CarouselItem>
+                ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+            <style jsx>{`
+                .transform-style-3d {
+                    transform-style: preserve-3d;
+                }
+                .backface-hidden {
+                    backface-visibility: hidden;
+                    -webkit-backface-visibility: hidden;
+                }
+                .transform {
+                    transform: rotateY(180deg);
+                }
+                .rotate-y-180 {
+                    transform: rotateY(180deg);
+                }
+            `}</style>
+        </Carousel>
+    );
+}
 
 function QuizComponent({ quiz }: { quiz: Quiz }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
@@ -213,7 +264,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
           <h1 className="text-2xl font-bold">Study Guide for: {studyGuide.fileName}</h1>
         </div>
       <Tabs defaultValue="summary" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-4">
+        <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="summary">
             <FileText className="mr-2" />
             Summary
@@ -221,6 +272,10 @@ export default function StudyPage({ params }: { params: { id: string } }) {
           <TabsTrigger value="quiz">
             <ClipboardCheck className="mr-2" />
             Quiz
+          </TabsTrigger>
+           <TabsTrigger value="flashcards">
+            <FlipHorizontal className="mr-2" />
+            Flashcards
           </TabsTrigger>
           <TabsTrigger value="tutor">
             <BrainCircuit className="mr-2" />
@@ -244,6 +299,20 @@ export default function StudyPage({ params }: { params: { id: string } }) {
             </CardHeader>
             <CardContent>
               <QuizComponent quiz={studyGuide.quiz} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="flashcards">
+          <Card>
+            <CardHeader>
+              <CardTitle>Flashcards</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {studyGuide.flashcards && studyGuide.flashcards.length > 0 ? (
+                <FlashcardComponent flashcards={studyGuide.flashcards} />
+              ) : (
+                <p>No flashcards were generated for this document.</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
