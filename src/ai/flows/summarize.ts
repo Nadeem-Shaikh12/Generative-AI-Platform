@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const SummarizePdfInputSchema = z.object({
@@ -80,7 +81,12 @@ const summarizePdfFlow = ai.defineFlow(
     outputSchema: StudyGuideSchema,
   },
   async (input) => {
-    const {output} = await studyGuidePrompt(input);
+    const {output} = await ai.generate({
+        prompt: studyGuidePrompt,
+        model: googleAI.model('gemini-1.5-flash'),
+        input: input,
+    });
+
     if (!output) {
         throw new Error("Failed to generate study guide.");
     }
