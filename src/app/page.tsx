@@ -3,15 +3,19 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Search, LoaderCircle, Bot } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Search, LoaderCircle, Bot, BrainCircuit } from 'lucide-react';
 import { chat } from "@/ai/flows/chat";
+import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
 
 export default function Home() {
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -19,6 +23,7 @@ export default function Home() {
 
     setIsLoading(true);
     setResponse("");
+    setQuiz(null);
 
     try {
       const result = await chat(query);
@@ -29,6 +34,19 @@ export default function Home() {
     }
 
     setIsLoading(false);
+  };
+  
+  const handleGenerateQuiz = async () => {
+    setIsGeneratingQuiz(true);
+    setQuiz(null);
+    try {
+      const quizResult = await generateQuiz({ topic: query, context: response });
+      setQuiz(quizResult);
+    } catch (error) {
+      console.error("Error generating quiz:", error);
+      // You might want to show a toast or an error message to the user
+    }
+    setIsGeneratingQuiz(false);
   };
 
   return (
@@ -58,21 +76,75 @@ export default function Home() {
           </Button>
         </form>
 
-        {isLoading && (
-          <div className="flex items-center justify-center pt-10">
-            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-          </div>
-        )}
-
-        {response && (
+        {(isLoading || response) && (
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-start gap-4">
-                <Bot className="h-6 w-6 text-primary" />
-                <div className="prose prose-sm max-w-none text-foreground">
-                  <ReactMarkdown>{response}</ReactMarkdown>
+              {isLoading && (
+                <div className="flex items-center justify-center">
+                  <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
                 </div>
-              </div>
+              )}
+              {response && (
+                <div className="flex items-start gap-4">
+                  <Bot className="h-6 w-6 text-primary" />
+                  <div className="prose prose-sm max-w-none text-foreground">
+                    <ReactMarkdown>{response}</ReactMarkdown>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {response && !isLoading && (
+          <div className="flex justify-end">
+            <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz}>
+              {isGeneratingQuiz ? (
+                <>
+                  <LoaderCircle className="animate-spin mr-2" />
+                  Generating Quiz...
+                </>
+              ) : (
+                <>
+                  <BrainCircuit className="mr-2" />
+                  Generate Quiz
+                </>
+              )}
+            </Button>
+          </div>
+        )}
+        
+        {isGeneratingQuiz && (
+            <div className="flex items-center justify-center pt-10">
+                <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+                 <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
+            </div>
+        )}
+
+        {quiz && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Quiz on: {query}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {quiz.questions.map((q, index) => (
+                  <AccordionItem value={`item-${index}`} key={index}>
+                    <AccordionTrigger>
+                      {index + 1}. {q.question}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <ul className="space-y-2 pl-4">
+                        {q.options.map((option, i) => (
+                          <li key={i} className={i === q.correctAnswerIndex ? 'font-bold text-primary' : ''}>
+                            {option} {i === q.correctAnswerIndex ? '(Correct Answer)' : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </CardContent>
           </Card>
         )}
