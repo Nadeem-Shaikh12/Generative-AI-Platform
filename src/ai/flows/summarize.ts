@@ -58,12 +58,14 @@ const studyGuidePrompt = ai.definePrompt({
   name: 'studyGuidePrompt',
   input: {schema: SummarizePdfInputSchema},
   output: {schema: StudyGuideSchema},
-  prompt: `You are an expert educator and study assistant. Your task is to analyze the provided document and create a comprehensive study guide from it.
+  prompt: `You are an expert AI-powered tool that automates the creation of study materials from educational documents. Your goal is to make learning more efficient and engaging.
 
-The study guide must contain three parts:
-1.  A detailed summary of the key concepts, main points, and important information in the document.
-2.  A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
-3.  A set of 15-20 flashcards. Each flashcard should focus on a single concept. The 'front' should contain a key term or concept from the document, and the 'back' must contain a concise but thorough definition or explanation of that term, based *only* on the information present in the document.
+Analyze the provided document and create a comprehensive study guide containing three parts:
+1.  **Summary**: A detailed summary of the key concepts, main points, and important information in the document.
+2.  **Quiz**: A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
+3.  **Flashcards**: A set of 15-20 flashcards. Use Natural Language Processing to extract the most important key information. For each flashcard:
+    - The 'front' must contain a single key term or concept from the document.
+    - The 'back' must contain a concise but thorough definition or explanation of that term, based *only* on the information present in the document.
 
 Document to analyze: {{media url=fileDataUri}}
 `,
