@@ -86,7 +86,7 @@ export default function UploadPage() {
                   <span>{file.name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                   <Button variant="ghost" size="icon" onClick={open} aria-label="Change file">
+                   <Button variant="ghost" size="icon" onClick={open} aria-label="Upload another file">
                      <Upload className="h-4 w-4" />
                    </Button>
                   <Button variant="ghost" size="icon" onClick={removeFile} aria-label="Remove file">
