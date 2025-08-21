@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import {SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarTrigger} from '@/components/ui/sidebar';
 import { Toaster } from "@/components/ui/toaster"
-import { LayoutDashboard, Upload, Book, User } from 'lucide-react';
+import { LayoutDashboard, Upload, Book, User, ListTodo } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -61,6 +61,14 @@ export default function RootLayout({
                     <SidebarMenuButton tooltip="My Library">
                       <Book />
                       <span>My Library</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                  <Link href="/todo" legacyBehavior passHref>
+                    <SidebarMenuButton tooltip="Todo List">
+                      <ListTodo />
+                      <span>Todo List</span>
                     </SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
