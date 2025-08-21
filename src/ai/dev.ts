@@ -2,3 +2,4 @@
 import './flows/chat';
 import './flows/quiz';
 import './flows/summarize';
+import './flows/tutor';

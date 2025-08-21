@@ -3,15 +3,23 @@
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle } from 'lucide-react';
+import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send } from 'lucide-react';
 import type { StudyGuide, Quiz } from "@/ai/flows/summarize";
+import { askTutor } from "@/ai/flows/tutor";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
+
+type TutorMessage = {
+  role: 'user' | 'model';
+  content: string;
+};
 
 function QuizComponent({ quiz }: { quiz: Quiz }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
@@ -89,6 +97,74 @@ function QuizComponent({ quiz }: { quiz: Quiz }) {
       ))}
     </div>
   )
+}
+
+function TutorComponent({ context }: { context: string }) {
+  const [query, setQuery] = useState("");
+  const [messages, setMessages] = useState<TutorMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!query) return;
+
+    setIsLoading(true);
+    const newMessages: TutorMessage[] = [...messages, { role: 'user', content: query }];
+    setMessages(newMessages);
+    setQuery("");
+
+    try {
+      const result = await askTutor({ question: query, context });
+      setMessages([...newMessages, { role: 'model', content: result }]);
+    } catch (error) {
+      console.error("Error fetching tutor response:", error);
+      setMessages([...newMessages, { role: 'model', content: "Sorry, I encountered an error. Please try again." }]);
+    }
+
+    setIsLoading(false);
+  };
+
+  return (
+    <div className="flex flex-col h-[60vh]">
+      <ScrollArea className="flex-grow p-4 border rounded-md">
+        <div className="space-y-4">
+          {messages.map((message, index) => (
+            <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
+              {message.role === 'model' && <Bot className="h-6 w-6 text-primary flex-shrink-0" />}
+              <div className={cn("p-3 rounded-lg max-w-[80%]", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                <ReactMarkdown className="prose prose-sm max-w-none">{message.content}</ReactMarkdown>
+              </div>
+              {message.role === 'user' && <User className="h-6 w-6 text-primary flex-shrink-0" />}
+            </div>
+          ))}
+           {isLoading && (
+              <div className="flex items-start gap-3">
+                <Bot className="h-6 w-6 text-primary flex-shrink-0" />
+                <div className="p-3 rounded-lg bg-muted">
+                   <LoaderCircle className="h-5 w-5 animate-spin" />
+                </div>
+              </div>
+            )}
+          {messages.length === 0 && (
+            <div className="text-center text-muted-foreground">
+              <p>Ask a question about the document to get started.</p>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handleSubmit} className="mt-4 flex items-center gap-2">
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Ask a question about the document..."
+          disabled={isLoading}
+        />
+        <Button type="submit" disabled={isLoading || !query}>
+          {isLoading ? <LoaderCircle className="animate-spin" /> : <Send />}
+        </Button>
+      </form>
+    </div>
+  );
 }
 
 
@@ -177,7 +253,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
               <CardTitle>AI Tutor</CardTitle>
             </CardHeader>
             <CardContent>
-              <p>Interactive AI tutor will be here.</p>
+              <TutorComponent context={studyGuide.summary} />
             </CardContent>
           </Card>
         </TabsContent>
