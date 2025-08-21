@@ -101,97 +101,95 @@ export default function Home() {
 
   return (
     <main className="flex-1 flex flex-col h-[calc(100vh-4rem)]">
-      <div className="flex-grow w-full max-w-2xl mx-auto flex flex-col p-4 md:p-6 overflow-hidden">
+      <div className="flex-grow flex flex-col w-full max-w-2xl mx-auto p-4 md:p-6 overflow-y-auto">
         {isLoading || response || isGeneratingQuiz ? (
-          <ScrollArea className="flex-grow pr-4 -mr-4">
-             <div className="space-y-6">
-              {(isLoading || response) && (
-                <Card>
-                  <CardContent className="p-6">
-                    {isLoading && (
-                      <div className="flex items-center justify-center">
-                        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-                      </div>
-                    )}
-                    {response && (
-                      <div className="flex items-start gap-4">
-                        <Bot className="h-6 w-6 text-primary" />
-                        <div className="prose prose-sm max-w-none text-foreground">
-                          <ReactMarkdown>{response}</ReactMarkdown>
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-
-              {response && !isLoading && (
-                <div className="flex justify-end">
-                  <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !response}>
-                    {isGeneratingQuiz ? (
-                      <>
-                        <LoaderCircle className="animate-spin mr-2" />
-                        Generating Quiz...
-                      </>
-                    ) : (
-                      <>
-                        <BrainCircuit className="mr-2" />
-                        Generate Quiz
-                      </>
-                    )}
-                  </Button>
-                </div>
-              )}
-              
-              {isGeneratingQuiz && (
-                  <div className="flex items-center justify-center pt-10">
+          <div className="space-y-6">
+            {(isLoading || response) && (
+              <Card>
+                <CardContent className="p-6">
+                  {isLoading && !response && (
+                    <div className="flex items-center justify-center">
                       <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-                       <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
-                  </div>
-              )}
-
-              {quiz && (
-                <Card className="mt-6">
-                  <CardHeader>
-                    <CardTitle>Quiz on: {query}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                     <div className="space-y-6">
-                      {quiz.questions.map((q, index) => (
-                        <div key={index} className="p-4 border rounded-lg">
-                          <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
-                          <RadioGroup 
-                            value={selectedAnswers[index]?.toString()} 
-                            onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
-                            disabled={questionResults[index] !== 'unanswered'}
-                          >
-                            <div className="space-y-2">
-                              {q.options.map((option, i) => (
-                                <div key={i} className="flex items-center space-x-2">
-                                   <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
-                                   <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
-                                    {option}
-                                    {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
-                                   </Label>
-                                </div>
-                              ))}
-                            </div>
-                          </RadioGroup>
-                          <div className="mt-4">
-                            <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
-                              Check Answer
-                            </Button>
-                            {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
-                            {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect. Try again or check the correct answer.</p>}
-                          </div>
-                        </div>
-                      ))}
                     </div>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </ScrollArea>
+                  )}
+                  {response && (
+                    <div className="flex items-start gap-4">
+                      <Bot className="h-6 w-6 text-primary" />
+                      <div className="prose prose-sm max-w-none text-foreground">
+                        <ReactMarkdown>{response}</ReactMarkdown>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {response && !isLoading && (
+              <div className="flex justify-end">
+                <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !response}>
+                  {isGeneratingQuiz ? (
+                    <>
+                      <LoaderCircle className="animate-spin mr-2" />
+                      Generating Quiz...
+                    </>
+                  ) : (
+                    <>
+                      <BrainCircuit className="mr-2" />
+                      Generate Quiz
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+            
+            {isGeneratingQuiz && (
+                <div className="flex items-center justify-center pt-10">
+                    <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+                     <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
+                </div>
+            )}
+
+            {quiz && (
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle>Quiz on: {query}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                   <div className="space-y-6">
+                    {quiz.questions.map((q, index) => (
+                      <div key={index} className="p-4 border rounded-lg">
+                        <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
+                        <RadioGroup 
+                          value={selectedAnswers[index]?.toString()} 
+                          onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
+                          disabled={questionResults[index] !== 'unanswered'}
+                        >
+                          <div className="space-y-2">
+                            {q.options.map((option, i) => (
+                              <div key={i} className="flex items-center space-x-2">
+                                 <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
+                                 <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
+                                  {option}
+                                  {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
+                                 </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </RadioGroup>
+                        <div className="mt-4">
+                          <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
+                            Check Answer
+                          </Button>
+                          {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
+                          {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect. Try again or check the correct answer.</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         ) : (
           <div className="flex-grow flex flex-col items-center justify-center text-center">
             <BookOpen className="h-16 w-16 text-muted-foreground" />
@@ -200,7 +198,7 @@ export default function Home() {
           </div>
         )}
       </div>
-      <div className="w-full max-w-2xl mx-auto p-4 md:p-6 md:pt-0">
+      <div className="w-full max-w-2xl mx-auto p-4 md:p-6 border-t bg-background">
         <form onSubmit={handleSubmit} className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
@@ -217,7 +215,7 @@ export default function Home() {
             size="sm"
             disabled={isLoading || !query}
           >
-            {isLoading ? (
+            {isLoading && !response ? (
               <LoaderCircle className="animate-spin" />
             ) : (
               <span>Send</span>
