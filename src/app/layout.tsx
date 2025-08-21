@@ -58,9 +58,9 @@ export default function RootLayout({
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <Link href="/data" legacyBehavior passHref>
-                    <SidebarMenuButton tooltip="My Library">
+                    <SidebarMenuButton tooltip="History">
                       <Book />
-                      <span>My Library</span>
+                      <span>History</span>
                     </SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
