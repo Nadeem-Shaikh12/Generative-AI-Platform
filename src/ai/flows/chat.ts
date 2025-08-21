@@ -21,10 +21,6 @@ const chatFlow = ai.defineFlow(
   async (prompt) => {
     const llmResponse = await ai.generate({
       prompt: prompt,
-      model: 'googleai/gemini-2.0-flash',
-      config: {
-        temperature: 0.7,
-      },
     });
 
     return llmResponse.text;
