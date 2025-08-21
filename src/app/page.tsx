@@ -100,8 +100,8 @@ export default function Home() {
 
 
   return (
-    <main className="flex-1 flex flex-col p-4 md:p-6 h-[calc(100vh-4rem)]">
-      <div className="flex-grow w-full max-w-2xl mx-auto flex flex-col">
+    <main className="flex-1 flex flex-col h-[calc(100vh-4rem)]">
+      <div className="flex-grow w-full max-w-2xl mx-auto flex flex-col p-4 md:p-6 overflow-hidden">
         {isLoading || response || isGeneratingQuiz ? (
           <ScrollArea className="flex-grow pr-4 -mr-4">
              <div className="space-y-6">
@@ -200,7 +200,7 @@ export default function Home() {
           </div>
         )}
       </div>
-      <div className="w-full max-w-2xl mx-auto pt-4">
+      <div className="w-full max-w-2xl mx-auto p-4 md:p-6 md:pt-0">
         <form onSubmit={handleSubmit} className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
