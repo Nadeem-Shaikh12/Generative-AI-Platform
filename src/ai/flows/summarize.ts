@@ -63,6 +63,7 @@ const studyGuidePrompt = ai.definePrompt({
   name: 'studyGuidePrompt',
   input: {schema: SummarizePdfInputSchema},
   output: {schema: StudyGuideSchema},
+  model: googleAI.model('gemini-1.5-flash'),
   prompt: `You are an expert AI-powered tool that automates the creation of study materials from educational documents. Your goal is to make learning more efficient and engaging.
 
 Analyze the provided document and create a comprehensive study guide containing three parts:
@@ -81,11 +82,7 @@ const summarizePdfFlow = ai.defineFlow(
     outputSchema: StudyGuideSchema,
   },
   async (input) => {
-    const {output} = await ai.generate({
-        prompt: studyGuidePrompt,
-        model: googleAI.model('gemini-1.5-flash'),
-        input: input,
-    });
+    const {output} = await studyGuidePrompt(input);
 
     if (!output) {
         throw new Error("Failed to generate study guide.");
