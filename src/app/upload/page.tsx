@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback } from 'react';
@@ -23,7 +24,12 @@ export default function UploadPage() {
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
-    accept: { 'application/pdf': ['.pdf'] },
+    accept: { 
+      'application/pdf': ['.pdf'],
+      'application/msword': ['.doc'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+      'text/plain': ['.txt'],
+    },
     multiple: false,
     noClick: true,
     noKeyboard: true,
@@ -74,7 +80,7 @@ export default function UploadPage() {
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
           <CardTitle>Upload Your Study Material</CardTitle>
-          <CardDescription>Upload a PDF document to generate a personalized study guide.</CardDescription>
+          <CardDescription>Upload a PDF, Word, or text document to generate a personalized study guide.</CardDescription>
         </CardHeader>
         <CardContent>
           <div {...getRootProps()}>
@@ -103,8 +109,9 @@ export default function UploadPage() {
               >
                 <UploadCloud className="h-12 w-12 text-muted-foreground" />
                 <p className="mt-4 text-center text-muted-foreground">
-                  {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a PDF here, or click to select a file"}
+                  {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a document here, or click to select a file"}
                 </p>
+                <p className="text-xs text-muted-foreground mt-1">Supported formats: PDF, DOCX, DOC, TXT</p>
               </div>
             )}
           </div>

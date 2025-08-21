@@ -1,8 +1,9 @@
+
 'use server';
 /**
- * @fileOverview A flow for generating study guides from PDFs.
+ * @fileOverview A flow for generating study guides from documents.
  * 
- * - summarizePdf - Generates a summary, a quiz, and flashcards from a PDF file.
+ * - summarizePdf - Generates a summary, a quiz, and flashcards from a document file.
  * - SummarizePdfInput - The input type for the summarizePdf function.
  * - StudyGuide - The output type for the summarizePdf function.
  */
@@ -14,7 +15,7 @@ const SummarizePdfInputSchema = z.object({
   fileDataUri: z
     .string()
     .describe(
-      "A PDF file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
+      "A document file (PDF, DOCX, TXT), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
     fileName: z.string().describe("The name of the file."),
 });
