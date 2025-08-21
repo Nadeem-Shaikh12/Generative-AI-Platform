@@ -117,12 +117,19 @@ export default function Home() {
             {messages.length > 0 || isLoading ? (
               <div className="space-y-6">
                 {messages.map((message, index) => (
-                  <Card key={index}>
-                    <CardContent className="p-6">
+                  <Card key={index} className="rounded-xl">
+                    <CardContent className="p-4">
                       <div className="flex items-start gap-4">
-                        {message.role === 'model' ? <Bot className="h-6 w-6 text-primary" /> : <User className="h-6 w-6 text-primary" />}
-                        <div className="prose prose-sm max-w-none text-foreground">
-                          <ReactMarkdown>{message.content}</ReactMarkdown>
+                        <div className="flex-shrink-0">
+                          {message.role === 'model' ? <Bot className="h-6 w-6 text-primary" /> : <User className="h-6 w-6 text-primary" />}
+                        </div>
+                        <div className="flex-grow">
+                          <p className="font-semibold text-sm mb-2">
+                            {message.role === 'model' ? 'StudyGenie' : 'You'}
+                          </p>
+                          <div className="prose prose-sm max-w-none text-foreground">
+                            <ReactMarkdown>{message.content}</ReactMarkdown>
+                          </div>
                         </div>
                       </div>
                     </CardContent>
@@ -130,8 +137,8 @@ export default function Home() {
                 ))}
 
                 {isLoading && (
-                  <Card>
-                    <CardContent className="p-6">
+                  <Card className="rounded-xl">
+                    <CardContent className="p-4">
                       <div className="flex items-center justify-center">
                         <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
                       </div>
