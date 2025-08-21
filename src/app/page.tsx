@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen } from 'lucide-react';
+import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User } from 'lucide-react';
 import { chat } from "@/ai/flows/chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
@@ -14,10 +14,14 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
+type Message = {
+  role: 'user' | 'model';
+  content: string;
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [response, setResponse] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -29,31 +33,37 @@ export default function Home() {
     if (!query) return;
 
     setIsLoading(true);
-    setResponse("");
     setQuiz(null);
     setSelectedAnswers({});
     setQuestionResults({});
+    const newMessages: Message[] = [...messages, { role: 'user', content: query }];
+    setMessages(newMessages);
+    setQuery("");
 
     try {
       const result = await chat(query);
-      setResponse(result);
+      setMessages([...newMessages, { role: 'model', content: result }]);
     } catch (error) {
       console.error("Error fetching chat response:", error);
-      setResponse("Sorry, I encountered an error. Please try again.");
+      setMessages([...newMessages, { role: 'model', content: "Sorry, I encountered an error. Please try again." }]);
     }
 
     setIsLoading(false);
   };
   
   const handleGenerateQuiz = async () => {
-    if (!response) return;
+    const lastModelMessage = messages.slice().reverse().find(m => m.role === 'model');
+    const lastUserMessage = messages.slice().reverse().find(m => m.role === 'user');
+    
+    if (!lastModelMessage || !lastUserMessage) return;
+
     setIsGeneratingQuiz(true);
     setQuiz(null);
     setSelectedAnswers({});
     setQuestionResults({});
 
     try {
-      const quizResult = await generateQuiz({ topic: query, context: response });
+      const quizResult = await generateQuiz({ topic: lastUserMessage.content, context: lastModelMessage.content });
       setQuiz(quizResult);
       // Initialize results state
       const initialResults: Record<number, QuestionResult> = {};
@@ -98,36 +108,40 @@ export default function Home() {
     return '';
   };
 
+  const lastModelMessageContent = messages.slice().reverse().find(m => m.role === 'model')?.content;
 
   return (
     <main className="flex flex-col h-[calc(100vh-4rem)] w-full">
       <div className="flex-grow overflow-y-auto">
         <div className="w-full max-w-2xl mx-auto p-4 md:p-6">
-            {isLoading || response || isGeneratingQuiz ? (
+            {messages.length > 0 || isLoading ? (
               <div className="space-y-6">
-                {(isLoading || response) && (
+                {messages.map((message, index) => (
+                  <Card key={index}>
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        {message.role === 'model' ? <Bot className="h-6 w-6 text-primary" /> : <User className="h-6 w-6 text-primary" />}
+                        <div className="prose prose-sm max-w-none text-foreground">
+                          <ReactMarkdown>{message.content}</ReactMarkdown>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+
+                {isLoading && (
                   <Card>
                     <CardContent className="p-6">
-                      {isLoading && !response && (
-                        <div className="flex items-center justify-center">
-                          <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-                        </div>
-                      )}
-                      {response && (
-                        <div className="flex items-start gap-4">
-                          <Bot className="h-6 w-6 text-primary" />
-                          <div className="prose prose-sm max-w-none text-foreground">
-                            <ReactMarkdown>{response}</ReactMarkdown>
-                          </div>
-                        </div>
-                      )}
+                      <div className="flex items-center justify-center">
+                        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+                      </div>
                     </CardContent>
                   </Card>
                 )}
 
-                {response && !isLoading && (
+                {!isLoading && lastModelMessageContent && (
                   <div className="flex justify-end">
-                    <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !response}>
+                    <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !lastModelMessageContent}>
                       {isGeneratingQuiz ? (
                         <>
                           <LoaderCircle className="animate-spin mr-2" />
@@ -153,7 +167,7 @@ export default function Home() {
                 {quiz && (
                   <Card className="mt-6">
                     <CardHeader>
-                      <CardTitle>Quiz on: {query}</CardTitle>
+                      <CardTitle>Quiz on: {messages.find(m => m.role === 'user')?.content}</CardTitle>
                     </CardHeader>
                     <CardContent>
                        <div className="space-y-6">
@@ -217,7 +231,7 @@ export default function Home() {
             size="sm"
             disabled={isLoading || !query}
           >
-            {isLoading && !response ? (
+            {isLoading ? (
               <LoaderCircle className="animate-spin" />
             ) : (
               <span>Send</span>
