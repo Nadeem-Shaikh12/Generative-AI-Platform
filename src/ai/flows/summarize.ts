@@ -63,7 +63,7 @@ const studyGuidePrompt = ai.definePrompt({
 The study guide must contain three parts:
 1.  A detailed summary of the key concepts, main points, and important information in the document.
 2.  A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
-3.  A set of 15-20 flashcards, each with a key term on the front and a concise definition on the back.
+3.  A set of 15-20 flashcards. Each flashcard should focus on a single concept. The 'front' should contain a key term or concept from the document, and the 'back' must contain a concise but thorough definition or explanation of that term, based *only* on the information present in the document.
 
 Document to analyze: {{media url=fileDataUri}}
 `,
