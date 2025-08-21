@@ -64,23 +64,23 @@ function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
                         <CarouselItem key={index}>
                             <div className="p-1">
                                 <div className="perspective-1000 h-64" onClick={() => toggleFlip(index)}>
-                                    <div 
+                                    <div
                                         className={cn(
-                                            "relative w-full h-full transform-style-3d transition-transform duration-700",
+                                            "relative w-full h-full transform-style-3d transition-transform duration-700 cursor-pointer",
                                             flipped[index] ? 'rotate-y-180' : ''
                                         )}
                                     >
-                                        <Card 
+                                        <Card
                                             className={cn(
-                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 cursor-pointer",
+                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2",
                                                 getCardClassName(index)
                                             )}
                                         >
                                             <p className="text-xl font-semibold">{card.front}</p>
                                         </Card>
-                                        <Card 
+                                        <Card
                                             className={cn(
-                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 cursor-pointer rotate-y-180",
+                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 rotate-y-180",
                                                 getCardClassName(index)
                                             )}
                                         >
