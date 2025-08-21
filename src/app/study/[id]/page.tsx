@@ -275,7 +275,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
           <TabsTrigger value="tutor">
             <BrainCircuit className="mr-2" />
             AI Tutor
-          </TabsT_rigger>
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="summary">
           <Card>
