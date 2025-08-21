@@ -1,5 +1,9 @@
 import type {Metadata} from 'next';
 import './globals.css';
+import {SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarTrigger} from '@/components/ui/sidebar';
+import { Toaster } from "@/components/ui/toaster"
+import { Home, Bot, Table, LogIn } from 'lucide-react';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Firebase Studio App',
@@ -14,11 +18,73 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet"></link>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased">{children}</body>
+      <body className="font-body antialiased">
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>
+              <SidebarHeader>
+                <div className="flex items-center gap-2">
+                   <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      className="h-6 w-6"
+                      fill="currentColor"
+                    >
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                    </svg>
+                  <h1 className="text-lg font-semibold">My App</h1>
+                </div>
+              </SidebarHeader>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <Link href="/" legacyBehavior passHref>
+                    <SidebarMenuButton tooltip="Dashboard">
+                      <Home />
+                      <span>Dashboard</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <Link href="/generator" legacyBehavior passHref>
+                    <SidebarMenuButton tooltip="AI Generator">
+                      <Bot />
+                      <span>AI Generator</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <Link href="/data" legacyBehavior passHref>
+                    <SidebarMenuButton tooltip="Data Table">
+                      <Table />
+                      <span>Data Table</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <Link href="/login" legacyBehavior passHref>
+                    <SidebarMenuButton tooltip="Login">
+                      <LogIn />
+                      <span>Login</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarContent>
+          </Sidebar>
+          <SidebarInset>
+             <header className="flex items-center justify-between p-4 border-b">
+                <SidebarTrigger />
+                <h2 className="text-lg font-semibold">Dashboard</h2>
+             </header>
+            {children}
+            <Toaster />
+          </SidebarInset>
+        </SidebarProvider>
+      </body>
     </html>
   );
 }
