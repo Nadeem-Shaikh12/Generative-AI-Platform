@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, FlipHorizontal, Check, RotateCcw } from 'lucide-react';
 import type { StudyGuide, Quiz, Flashcard } from "@/ai/flows/summarize";
@@ -57,50 +57,60 @@ function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
 
 
     return (
-        <Carousel className="w-full max-w-lg mx-auto">
-            <CarouselContent>
-                {flashcards.map((card, index) => (
-                    <CarouselItem key={index}>
-                        <div className="p-1">
-                             <div className="perspective-1000">
-                                <Card 
-                                    className={cn(
-                                        "h-64 relative transform-style-3d transition-all duration-700 border-2",
-                                        getCardClassName(index)
-                                    )}
-                                    onClick={() => toggleFlip(index)}
-                                    style={{ transform: flipped[index] ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
-                                >
-                                    <div className="absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 bg-card rounded-lg cursor-pointer">
-                                        <p className="text-xl font-semibold">{card.front}</p>
+        <>
+            <Carousel className="w-full max-w-lg mx-auto">
+                <CarouselContent>
+                    {flashcards.map((card, index) => (
+                        <CarouselItem key={index}>
+                            <div className="p-1">
+                                <div className="perspective-1000 h-64" onClick={() => toggleFlip(index)}>
+                                    <div 
+                                        className={cn(
+                                            "relative w-full h-full transform-style-3d transition-transform duration-700",
+                                            flipped[index] ? 'rotate-y-180' : ''
+                                        )}
+                                    >
+                                        <Card 
+                                            className={cn(
+                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 cursor-pointer",
+                                                getCardClassName(index)
+                                            )}
+                                        >
+                                            <p className="text-xl font-semibold">{card.front}</p>
+                                        </Card>
+                                        <Card 
+                                            className={cn(
+                                                "absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 border-2 cursor-pointer rotate-y-180",
+                                                getCardClassName(index)
+                                            )}
+                                        >
+                                            <p className="text-lg">{card.back}</p>
+                                        </Card>
                                     </div>
-                                    <div className="absolute w-full h-full backface-hidden transform-gpu rotate-y-180 flex items-center justify-center text-center p-6 bg-card rounded-lg cursor-pointer">
-                                        <p className="text-lg">{card.back}</p>
-                                    </div>
-                                </Card>
+                                </div>
+                                <div className="mt-4 flex justify-center gap-4">
+                                    <Button
+                                      variant="outline"
+                                      onClick={() => handleStatusChange(index, 'review')}
+                                      disabled={statuses[index] !== 'unseen'}
+                                    >
+                                      <RotateCcw className="mr-2 h-4 w-4" /> Need to Review
+                                    </Button>
+                                    <Button
+                                      onClick={() => handleStatusChange(index, 'got-it')}
+                                      disabled={statuses[index] !== 'unseen'}
+                                      className="bg-green-600 hover:bg-green-700"
+                                    >
+                                      <Check className="mr-2 h-4 w-4" /> Got It!
+                                    </Button>
+                                </div>
                             </div>
-                            <div className="mt-4 flex justify-center gap-4">
-                                <Button
-                                  variant="outline"
-                                  onClick={() => handleStatusChange(index, 'review')}
-                                  disabled={statuses[index] !== 'unseen'}
-                                >
-                                  <RotateCcw className="mr-2 h-4 w-4" /> Need to Review
-                                </Button>
-                                <Button
-                                  onClick={() => handleStatusChange(index, 'got-it')}
-                                  disabled={statuses[index] !== 'unseen'}
-                                  className="bg-green-600 hover:bg-green-700"
-                                >
-                                  <Check className="mr-2 h-4 w-4" /> Got It!
-                                </Button>
-                            </div>
-                        </div>
-                    </CarouselItem>
-                ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+            </Carousel>
             <style jsx>{`
                 .perspective-1000 {
                     perspective: 1000px;
@@ -116,7 +126,7 @@ function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
                     transform: rotateY(180deg);
                 }
             `}</style>
-        </Carousel>
+        </>
     );
 }
 
@@ -354,7 +364,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
           <Card>
             <CardHeader>
               <CardTitle>Flashcards</CardTitle>
-              <CardContent className="text-sm text-muted-foreground">Click on a card to flip it. Mark your progress below each card.</CardContent>
+              <CardDescription>Click on a card to flip it. Mark your progress below each card.</CardDescription>
             </CardHeader>
             <CardContent>
               {studyGuide.flashcards && studyGuide.flashcards.length > 0 ? (
@@ -379,5 +389,3 @@ export default function StudyPage({ params }: { params: { id: string } }) {
     </main>
   );
 }
-
-    
