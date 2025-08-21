@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UploadCloud, File, X, LoaderCircle } from "lucide-react";
+import { UploadCloud, File, X, LoaderCircle, Upload } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { summarizePdf } from '@/ai/flows/summarize';
 import { useToast } from '@/hooks/use-toast';
@@ -21,10 +21,12 @@ export default function UploadPage() {
     }
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
     accept: { 'application/pdf': ['.pdf'] },
     multiple: false,
+    noClick: true,
+    noKeyboard: true,
   });
 
   const handleGenerate = async () => {
@@ -38,8 +40,6 @@ export default function UploadPage() {
           
           const studyGuide = await summarizePdf({ fileDataUri, fileName: file.name });
 
-          // For now, we'll pass data via session storage as a simple mechanism.
-          // A more robust solution would store this in a database.
           sessionStorage.setItem('studyGuide', JSON.stringify(studyGuide));
           
           router.push(`/study/1`);
@@ -77,30 +77,37 @@ export default function UploadPage() {
           <CardDescription>Upload a PDF document to generate a personalized study guide.</CardDescription>
         </CardHeader>
         <CardContent>
-          {file ? (
-            <div className="flex items-center justify-between p-4 border rounded-md">
-              <div className="flex items-center gap-3">
-                <File className="h-6 w-6 text-primary" />
-                <span>{file.name}</span>
+          <div {...getRootProps()}>
+            <input {...getInputProps()} />
+            {file ? (
+              <div className="flex items-center justify-between p-4 border rounded-md">
+                <div className="flex items-center gap-3">
+                  <File className="h-6 w-6 text-primary" />
+                  <span>{file.name}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                   <Button variant="ghost" size="icon" onClick={open} aria-label="Change file">
+                     <Upload className="h-4 w-4" />
+                   </Button>
+                  <Button variant="ghost" size="icon" onClick={removeFile} aria-label="Remove file">
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={removeFile}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : (
-            <div
-              {...getRootProps()}
-              className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-md cursor-pointer transition-colors ${
-                isDragActive ? 'border-primary bg-primary/10' : 'border-border'
-              }`}
-            >
-              <input {...getInputProps()} />
-              <UploadCloud className="h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-center text-muted-foreground">
-                {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a PDF here, or click to select a file"}
-              </p>
-            </div>
-          )}
+            ) : (
+              <div
+                onClick={open}
+                className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-md cursor-pointer transition-colors ${
+                  isDragActive ? 'border-primary bg-primary/10' : 'border-border'
+                }`}
+              >
+                <UploadCloud className="h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-center text-muted-foreground">
+                  {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a PDF here, or click to select a file"}
+                </p>
+              </div>
+            )}
+          </div>
         </CardContent>
         <CardFooter>
           <Button onClick={handleGenerate} disabled={!file || isLoading} className="w-full">
