@@ -7,11 +7,14 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const TutorInputSchema = z.object({
   question: z.string().describe('The question the user is asking.'),
-  context: z.string().describe('The content of the document to use as a knowledge base.'),
+  context: z
+    .string()
+    .describe('The content of the document to use as a knowledge base.'),
 });
 export type TutorInput = z.infer<typeof TutorInputSchema>;
 
@@ -19,32 +22,24 @@ export async function askTutor(input: TutorInput): Promise<string> {
   return tutorFlow(input);
 }
 
-const tutorPrompt = ai.definePrompt({
-  name: 'tutorPrompt',
-  input: {schema: TutorInputSchema},
-  output: {schema: z.string()},
-  prompt: `You are an AI Tutor. Your role is to answer the user's question based *only* on the provided context. Do not use any external knowledge. If the answer is not found in the context, politely state that you cannot answer based on the provided document.
-
-Context:
----
-{{{context}}}
----
-
-User Question: {{{question}}}
-`,
-});
-
 const tutorFlow = ai.defineFlow(
   {
     name: 'tutorFlow',
     inputSchema: TutorInputSchema,
     outputSchema: z.string(),
   },
-  async (input) => {
-    const {output} = await tutorPrompt(input);
-    if (!output) {
-      throw new Error('The AI failed to generate an answer.');
-    }
-    return output;
+  async ({question, context}) => {
+    const llmResponse = await ai.generate({
+      model: googleAI.model('gemini-2.5-pro'),
+      system: `You are an AI Tutor. Your role is to answer the user's question based *only* on the provided context. Do not use any external knowledge. If the answer is not found in the context, politely state that you cannot answer based on the provided document.
+
+Context:
+---
+${context}
+---`,
+      prompt: `User Question: ${question}`,
+    });
+
+    return llmResponse.text;
   }
 );
