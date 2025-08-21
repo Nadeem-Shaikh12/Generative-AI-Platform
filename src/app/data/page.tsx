@@ -1,13 +1,15 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Upload } from 'lucide-react';
 import { format } from 'date-fns';
 
 type HistoryItem = {
-  question: string;
+  type: 'question' | 'upload';
+  content: string;
   timestamp: string;
 };
 
@@ -17,7 +19,7 @@ export default function DataPage() {
 
   useEffect(() => {
     setIsMounted(true);
-    const storedHistory = localStorage.getItem("questionHistory");
+    const storedHistory = localStorage.getItem("studyHistory");
     if (storedHistory) {
       setHistory(JSON.parse(storedHistory));
     }
@@ -32,14 +34,14 @@ export default function DataPage() {
       <Card>
         <CardHeader>
           <CardTitle>History</CardTitle>
-          <CardDescription>Your history of questions asked on the dashboard.</CardDescription>
+          <CardDescription>Your history of questions and uploaded documents.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Question</TableHead>
-                <TableHead className="text-right">Date Asked</TableHead>
+                <TableHead>Activity</TableHead>
+                <TableHead className="text-right">Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -47,8 +49,12 @@ export default function DataPage() {
                 history.map((item, index) => (
                   <TableRow key={index}>
                     <TableCell className="font-medium flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4 text-muted-foreground" />
-                      {item.question}
+                      {item.type === 'question' ? (
+                        <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <Upload className="h-4 w-4 text-muted-foreground" />
+                      )}
+                      {item.content}
                     </TableCell>
                     <TableCell className="text-right">
                       {format(new Date(item.timestamp), "yyyy-MM-dd HH:mm")}
@@ -58,7 +64,7 @@ export default function DataPage() {
               ) : (
                 <TableRow>
                     <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
-                        No questions asked yet. Start a conversation on the dashboard!
+                        No history yet. Ask a question or upload a document to get started.
                     </TableCell>
                 </TableRow>
               )}

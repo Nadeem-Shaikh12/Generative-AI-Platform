@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -19,7 +20,8 @@ type Message = {
   content: string;
 };
 type HistoryItem = {
-  question: string;
+  type: 'question' | 'upload';
+  content: string;
   timestamp: string;
 };
 
@@ -33,14 +35,15 @@ export default function Home() {
   const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
 
   const saveQuestionToHistory = (question: string) => {
-    const storedHistory = localStorage.getItem("questionHistory");
+    const storedHistory = localStorage.getItem("studyHistory");
     const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
     const newHistoryItem: HistoryItem = {
-      question,
+      type: 'question',
+      content: question,
       timestamp: new Date().toISOString(),
     };
     const updatedHistory = [newHistoryItem, ...history];
-    localStorage.setItem("questionHistory", JSON.stringify(updatedHistory));
+    localStorage.setItem("studyHistory", JSON.stringify(updatedHistory));
   };
 
 

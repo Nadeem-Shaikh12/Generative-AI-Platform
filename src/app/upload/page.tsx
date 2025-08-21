@@ -10,6 +10,13 @@ import { useRouter } from 'next/navigation';
 import { summarizePdf } from '@/ai/flows/summarize';
 import { useToast } from '@/hooks/use-toast';
 
+type HistoryItem = {
+  type: 'question' | 'upload';
+  content: string;
+  timestamp: string;
+};
+
+
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -35,6 +42,18 @@ export default function UploadPage() {
     noKeyboard: true,
   });
 
+  const saveUploadToHistory = (fileName: string) => {
+    const storedHistory = localStorage.getItem("studyHistory");
+    const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
+    const newHistoryItem: HistoryItem = {
+      type: 'upload',
+      content: fileName,
+      timestamp: new Date().toISOString(),
+    };
+    const updatedHistory = [newHistoryItem, ...history];
+    localStorage.setItem("studyHistory", JSON.stringify(updatedHistory));
+  };
+
   const handleGenerate = async () => {
     if (file) {
       setIsLoading(true);
@@ -47,6 +66,7 @@ export default function UploadPage() {
           const studyGuide = await summarizePdf({ fileDataUri, fileName: file.name });
 
           sessionStorage.setItem('studyGuide', JSON.stringify(studyGuide));
+          saveUploadToHistory(file.name);
           
           router.push(`/study/1`);
         };
