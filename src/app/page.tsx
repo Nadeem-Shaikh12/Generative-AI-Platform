@@ -9,6 +9,11 @@ import { Search, LoaderCircle, Bot, BrainCircuit } from 'lucide-react';
 import { chat } from "@/ai/flows/chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -16,6 +21,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,6 +31,8 @@ export default function Home() {
     setIsLoading(true);
     setResponse("");
     setQuiz(null);
+    setSelectedAnswers({});
+    setQuestionResults({});
 
     try {
       const result = await chat(query);
@@ -37,17 +46,58 @@ export default function Home() {
   };
   
   const handleGenerateQuiz = async () => {
+    if (!response) return;
     setIsGeneratingQuiz(true);
     setQuiz(null);
+    setSelectedAnswers({});
+    setQuestionResults({});
+
     try {
       const quizResult = await generateQuiz({ topic: query, context: response });
       setQuiz(quizResult);
+      // Initialize results state
+      const initialResults: Record<number, QuestionResult> = {};
+      quizResult.questions.forEach((_, index) => {
+        initialResults[index] = 'unanswered';
+      });
+      setQuestionResults(initialResults);
     } catch (error) {
       console.error("Error generating quiz:", error);
       // You might want to show a toast or an error message to the user
     }
     setIsGeneratingQuiz(false);
   };
+
+  const handleAnswerChange = (questionIndex: number, optionIndex: number) => {
+    setSelectedAnswers(prev => ({
+      ...prev,
+      [questionIndex]: optionIndex,
+    }));
+  };
+
+  const checkAnswer = (questionIndex: number) => {
+    if (selectedAnswers[questionIndex] === undefined || !quiz) return;
+
+    const isCorrect = selectedAnswers[questionIndex] === quiz.questions[questionIndex].correctAnswerIndex;
+    setQuestionResults(prev => ({
+      ...prev,
+      [questionIndex]: isCorrect ? 'correct' : 'incorrect',
+    }));
+  };
+
+  const getOptionClassName = (questionIndex: number, optionIndex: number) => {
+    const result = questionResults[questionIndex];
+    if (result === 'unanswered') return '';
+
+    const isCorrectAnswer = optionIndex === quiz?.questions[questionIndex].correctAnswerIndex;
+    const isSelectedAnswer = optionIndex === selectedAnswers[questionIndex];
+
+    if (isCorrectAnswer) return 'text-green-600 font-bold';
+    if (isSelectedAnswer && result === 'incorrect') return 'text-red-600 line-through';
+    
+    return '';
+  };
+
 
   return (
     <main className="flex-1 p-4 md:p-6 flex flex-col items-center">
@@ -98,7 +148,7 @@ export default function Home() {
 
         {response && !isLoading && (
           <div className="flex justify-end">
-            <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz}>
+            <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !response}>
               {isGeneratingQuiz ? (
                 <>
                   <LoaderCircle className="animate-spin mr-2" />
@@ -127,24 +177,37 @@ export default function Home() {
               <CardTitle>Quiz on: {query}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Accordion type="single" collapsible className="w-full">
+               <div className="space-y-6">
                 {quiz.questions.map((q, index) => (
-                  <AccordionItem value={`item-${index}`} key={index}>
-                    <AccordionTrigger>
-                      {index + 1}. {q.question}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <ul className="space-y-2 pl-4">
+                  <div key={index} className="p-4 border rounded-lg">
+                    <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
+                    <RadioGroup 
+                      value={selectedAnswers[index]?.toString()} 
+                      onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
+                      disabled={questionResults[index] !== 'unanswered'}
+                    >
+                      <div className="space-y-2">
                         {q.options.map((option, i) => (
-                          <li key={i} className={i === q.correctAnswerIndex ? 'font-bold text-primary' : ''}>
-                            {option} {i === q.correctAnswerIndex ? '(Correct Answer)' : ''}
-                          </li>
+                          <div key={i} className="flex items-center space-x-2">
+                             <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
+                             <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
+                              {option}
+                              {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
+                             </Label>
+                          </div>
                         ))}
-                      </ul>
-                    </AccordionContent>
-                  </AccordionItem>
+                      </div>
+                    </RadioGroup>
+                    <div className="mt-4">
+                      <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
+                        Check Answer
+                      </Button>
+                      {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
+                      {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect. Try again or check the correct answer.</p>}
+                    </div>
+                  </div>
                 ))}
-              </Accordion>
+              </div>
             </CardContent>
           </Card>
         )}
