@@ -36,49 +36,49 @@ export default function RootLayout({
                     >
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
                     </svg>
-                  <h1 className="text-lg font-semibold">StudyGenie</h1>
+                  <h1 className="text-lg font-semibold">StudyAI</h1>
                 </div>
               </SidebarHeader>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <Link href="/">
-                    <SidebarMenuButton tooltip="Dashboard">
-                      <LayoutDashboard />
-                      <span>Dashboard</span>
+                    <SidebarMenuButton asChild tooltip="Dashboard">
+                      <Link href="/">
+                        <LayoutDashboard />
+                        <span>Dashboard</span>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/upload">
-                    <SidebarMenuButton tooltip="Upload">
-                      <Upload />
-                      <span>Upload</span>
+                    <SidebarMenuButton asChild tooltip="Upload">
+                      <Link href="/upload">
+                        <Upload />
+                        <span>Upload</span>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/data">
-                    <SidebarMenuButton tooltip="History">
-                      <Book />
-                      <span>History</span>
+                    <SidebarMenuButton asChild tooltip="History">
+                      <Link href="/data">
+                        <Book />
+                        <span>History</span>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <Link href="/todo">
-                    <SidebarMenuButton tooltip="Todo List">
-                      <ListTodo />
-                      <span>Todo List</span>
+                    <SidebarMenuButton asChild tooltip="Todo List">
+                      <Link href="/todo">
+                        <ListTodo />
+                        <span>Todo List</span>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/login">
-                    <SidebarMenuButton tooltip="Profile">
-                      <User />
-                      <span>Profile</span>
+                    <SidebarMenuButton asChild tooltip="Profile">
+                      <Link href="/login">
+                        <User />
+                        <span>Profile</span>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarContent>
