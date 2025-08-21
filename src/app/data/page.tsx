@@ -1,36 +1,25 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import { Book, FileText, Clock } from 'lucide-react';
 
-const invoices = [
+const studyMaterials = [
   {
-    invoice: "INV001",
-    paymentStatus: "Paid",
-    totalAmount: "$250.00",
-    paymentMethod: "Credit Card",
+    id: "1",
+    name: "Physics - Chapter 1: Kinematics",
+    type: "PDF",
+    date: "2024-07-28",
   },
   {
-    invoice: "INV002",
-    paymentStatus: "Pending",
-    totalAmount: "$150.00",
-    paymentMethod: "PayPal",
+    id: "2",
+    name: "Chemistry - The Mole Concept",
+    type: "Notes",
+    date: "2024-07-27",
   },
   {
-    invoice: "INV003",
-    paymentStatus: "Unpaid",
-    totalAmount: "$350.00",
-    paymentMethod: "Bank Transfer",
-  },
-  {
-    invoice: "INV004",
-    paymentStatus: "Paid",
-    totalAmount: "$450.00",
-    paymentMethod: "Credit Card",
-  },
-  {
-    invoice: "INV005",
-    paymentStatus: "Paid",
-    totalAmount: "$550.00",
-    paymentMethod: "PayPal",
+    id: "3",
+    name: "Biology - Cell Structure",
+    type: "PDF",
+    date: "2024-07-25",
   },
 ];
 
@@ -39,26 +28,27 @@ export default function DataPage() {
     <main className="flex-1 p-4 md:p-6">
       <Card>
         <CardHeader>
-          <CardTitle>Recent Transactions</CardTitle>
-          <CardDescription>A list of recent transactions from your store.</CardDescription>
+          <CardTitle>My Library</CardTitle>
+          <CardDescription>All your uploaded study materials.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead className="text-right">Date Added</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.invoice}>
-                  <TableCell className="font-medium">{invoice.invoice}</TableCell>
-                  <TableCell>{invoice.paymentStatus}</TableCell>
-                  <TableCell>{invoice.paymentMethod}</TableCell>
-                  <TableCell className="text-right">{invoice.totalAmount}</TableCell>
+              {studyMaterials.map((material) => (
+                <TableRow key={material.id}>
+                  <TableCell className="font-medium flex items-center gap-2">
+                    <Book className="h-4 w-4 text-muted-foreground" />
+                    {material.name}
+                  </TableCell>
+                  <TableCell>{material.type}</TableCell>
+                  <TableCell className="text-right">{material.date}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
