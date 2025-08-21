@@ -41,7 +41,7 @@ export default function RootLayout({
               </SidebarHeader>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <Link href="/" legacyBehavior passHref>
+                  <Link href="/">
                     <SidebarMenuButton tooltip="Dashboard">
                       <LayoutDashboard />
                       <span>Dashboard</span>
@@ -49,7 +49,7 @@ export default function RootLayout({
                   </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/upload" legacyBehavior passHref>
+                  <Link href="/upload">
                     <SidebarMenuButton tooltip="Upload">
                       <Upload />
                       <span>Upload</span>
@@ -57,7 +57,7 @@ export default function RootLayout({
                   </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/data" legacyBehavior passHref>
+                  <Link href="/data">
                     <SidebarMenuButton tooltip="History">
                       <Book />
                       <span>History</span>
@@ -65,7 +65,7 @@ export default function RootLayout({
                   </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <Link href="/todo" legacyBehavior passHref>
+                  <Link href="/todo">
                     <SidebarMenuButton tooltip="Todo List">
                       <ListTodo />
                       <span>Todo List</span>
@@ -73,7 +73,7 @@ export default function RootLayout({
                   </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <Link href="/login" legacyBehavior passHref>
+                  <Link href="/login">
                     <SidebarMenuButton tooltip="Profile">
                       <User />
                       <span>Profile</span>
