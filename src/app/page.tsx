@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +18,10 @@ type Message = {
   role: 'user' | 'model';
   content: string;
 };
+type HistoryItem = {
+  question: string;
+  timestamp: string;
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -28,9 +32,23 @@ export default function Home() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
 
+  const saveQuestionToHistory = (question: string) => {
+    const storedHistory = localStorage.getItem("questionHistory");
+    const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
+    const newHistoryItem: HistoryItem = {
+      question,
+      timestamp: new Date().toISOString(),
+    };
+    const updatedHistory = [newHistoryItem, ...history];
+    localStorage.setItem("questionHistory", JSON.stringify(updatedHistory));
+  };
+
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!query) return;
+    
+    saveQuestionToHistory(query);
 
     setIsLoading(true);
     setQuiz(null);

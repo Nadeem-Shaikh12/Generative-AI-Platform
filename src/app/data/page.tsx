@@ -1,56 +1,67 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { Book, FileText, Clock } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
+import { format } from 'date-fns';
 
-const studyMaterials = [
-  {
-    id: "1",
-    name: "Physics - Chapter 1: Kinematics",
-    type: "PDF",
-    date: "2024-07-28",
-  },
-  {
-    id: "2",
-    name: "Chemistry - The Mole Concept",
-    type: "Notes",
-    date: "2024-07-27",
-  },
-  {
-    id: "3",
-    name: "Biology - Cell Structure",
-    type: "PDF",
-    date: "2024-07-25",
-  },
-];
+type HistoryItem = {
+  question: string;
+  timestamp: string;
+};
 
 export default function DataPage() {
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    const storedHistory = localStorage.getItem("questionHistory");
+    if (storedHistory) {
+      setHistory(JSON.parse(storedHistory));
+    }
+  }, []);
+
+  if (!isMounted) {
+    return null; 
+  }
+
   return (
     <main className="flex-1 p-4 md:p-6">
       <Card>
         <CardHeader>
           <CardTitle>History</CardTitle>
-          <CardDescription>Your history of uploaded study materials.</CardDescription>
+          <CardDescription>Your history of questions asked on the dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="text-right">Date Added</TableHead>
+                <TableHead>Question</TableHead>
+                <TableHead className="text-right">Date Asked</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {studyMaterials.map((material) => (
-                <TableRow key={material.id}>
-                  <TableCell className="font-medium flex items-center gap-2">
-                    <Book className="h-4 w-4 text-muted-foreground" />
-                    {material.name}
-                  </TableCell>
-                  <TableCell>{material.type}</TableCell>
-                  <TableCell className="text-right">{material.date}</TableCell>
+              {history.length > 0 ? (
+                history.map((item, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="font-medium flex items-center gap-2">
+                      <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                      {item.question}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {format(new Date(item.timestamp), "yyyy-MM-dd HH:mm")}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                    <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
+                        No questions asked yet. Start a conversation on the dashboard!
+                    </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>
