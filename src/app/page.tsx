@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User } from 'lucide-react';
-import { historyChat } from "@/ai/flows/history-chat";
+import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import type { StudyGuide } from "@/ai/flows/summarize";
+
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 type Message = {
@@ -33,6 +35,22 @@ export default function Home() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
+  const [documentContext, setDocumentContext] = useState("");
+
+  useEffect(() => {
+    const storedGuides = localStorage.getItem("studyGuides");
+    if (storedGuides) {
+        try {
+            const guides: Record<string, StudyGuide> = JSON.parse(storedGuides);
+            const allSummaries = Object.values(guides)
+                .map(guide => `Document: ${guide.fileName}\nContent:\n${guide.summary}`)
+                .join("\n\n---\n\n");
+            setDocumentContext(allSummaries);
+        } catch (e) {
+            console.error("Failed to parse study guides for context", e);
+        }
+    }
+  }, []);
 
   const saveQuestionToHistory = (question: string) => {
     const storedHistory = localStorage.getItem("studyHistory");
@@ -62,7 +80,12 @@ export default function Home() {
     setQuery("");
 
     try {
-      const result = await historyChat({ history: messages, prompt: query });
+      const input: HistoryChatInput = {
+        history: messages,
+        prompt: query,
+        context: documentContext
+      };
+      const result = await historyChat(input);
       setMessages([...newMessages, { role: 'model', content: result }]);
     } catch (error) {
       console.error("Error fetching chat response:", error);
@@ -247,7 +270,7 @@ export default function Home() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Ask me anything..."
+            placeholder="Ask me anything about your documents..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-10 py-6 text-base"
