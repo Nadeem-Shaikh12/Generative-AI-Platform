@@ -6,6 +6,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 export async function chat(promptText: string): Promise<string> {
@@ -20,7 +21,9 @@ const chatFlow = ai.defineFlow(
   },
   async (prompt) => {
     const llmResponse = await ai.generate({
+      model: googleAI.model('gemini-2.5-pro'),
       prompt: prompt,
+      system: `Assume the current date is Thursday, August 22, 2025.`,
     });
 
     return llmResponse.text;
