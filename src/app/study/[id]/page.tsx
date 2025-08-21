@@ -218,19 +218,36 @@ function TutorComponent({ context }: { context: string }) {
     if (!query) return;
 
     setIsLoading(true);
-    const newMessages: TutorMessage[] = [...messages, { role: 'user', content: query }];
+    const newMessages: TutorMessage[] = [
+      ...messages,
+      { role: 'user', content: query },
+      { role: 'model', content: ''},
+    ];
     setMessages(newMessages);
     setQuery("");
 
     try {
-      const result = await askTutor({ question: query, context });
-      setMessages([...newMessages, { role: 'model', content: result }]);
+      await askTutor({ question: query, context }, (chunk) => {
+        setMessages(prev => {
+            const lastMessage = prev[prev.length - 1];
+            return [
+                ...prev.slice(0, -1),
+                {...lastMessage, content: lastMessage.content + chunk}
+            ];
+        });
+      });
     } catch (error) {
       console.error("Error fetching tutor response:", error);
-      setMessages([...newMessages, { role: 'model', content: "Sorry, I encountered an error. Please try again." }]);
+       setMessages(prev => {
+            const lastMessage = prev[prev.length - 1];
+            return [
+                ...prev.slice(0, -1),
+                {...lastMessage, content: "Sorry, I encountered an error. Please try again."}
+            ];
+        });
+    } finally {
+        setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   return (
@@ -242,18 +259,11 @@ function TutorComponent({ context }: { context: string }) {
               {message.role === 'model' && <Bot className="h-6 w-6 text-primary flex-shrink-0" />}
               <div className={cn("p-3 rounded-lg max-w-[80%]", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                 <ReactMarkdown className="prose prose-sm max-w-none">{message.content}</ReactMarkdown>
+                {isLoading && message.role === 'model' && message.content.length === 0 && <LoaderCircle className="h-5 w-5 animate-spin" />}
               </div>
               {message.role === 'user' && <User className="h-6 w-6 text-primary flex-shrink-0" />}
             </div>
           ))}
-           {isLoading && (
-              <div className="flex items-start gap-3">
-                <Bot className="h-6 w-6 text-primary flex-shrink-0" />
-                <div className="p-3 rounded-lg bg-muted">
-                   <LoaderCircle className="h-5 w-5 animate-spin" />
-                </div>
-              </div>
-            )}
           {messages.length === 0 && (
             <div className="text-center text-muted-foreground">
               <p>Ask a question about the document to get started.</p>

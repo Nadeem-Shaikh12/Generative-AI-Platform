@@ -18,8 +18,14 @@ const TutorInputSchema = z.object({
 });
 export type TutorInput = z.infer<typeof TutorInputSchema>;
 
-export async function askTutor(input: TutorInput): Promise<string> {
-  return tutorFlow(input);
+export async function askTutor(
+  input: TutorInput,
+  streamCallback: (chunk: string) => void
+) {
+  const tutorStream = await ai.runFlow(tutorFlow, input);
+  for await (const chunk of tutorStream) {
+    streamCallback(chunk);
+  }
 }
 
 const tutorFlow = ai.defineFlow(
@@ -27,9 +33,10 @@ const tutorFlow = ai.defineFlow(
     name: 'tutorFlow',
     inputSchema: TutorInputSchema,
     outputSchema: z.string(),
+    stream: true,
   },
   async ({question, context}) => {
-    const llmResponse = await ai.generate({
+    const {stream} = ai.generateStream({
       model: googleAI.model('gemini-2.5-pro'),
       system: `You are an AI Tutor. Your role is to answer the user's question based *only* on the provided context. Do not use any external knowledge. If the answer is not found in the context, politely state that you cannot answer based on the provided document.
 
@@ -40,6 +47,6 @@ ${context}
       prompt: `User Question: ${question}`,
     });
 
-    return llmResponse.text;
+    return stream;
   }
 );
