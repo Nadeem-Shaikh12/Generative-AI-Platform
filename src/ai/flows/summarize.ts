@@ -65,9 +65,9 @@ const studyGuidePrompt = ai.definePrompt({
   prompt: `You are an expert AI-powered tool that automates the creation of study materials from educational documents. Your goal is to make learning more efficient and engaging.
 
 Analyze the provided document and create a comprehensive study guide containing three parts:
-1.  **Summary**: A detailed summary of the key concepts, main points, and important information in the document.
-2.  **Quiz**: A 10-question multiple-choice quiz based on the document content. Each question must have exactly 4 options.
-3.  **Mind Map**: A hierarchical mind map representing the key concepts and their relationships. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+1.  **Summary**: A detailed summary of the key concepts, main points, and important information found ONLY in the document.
+2.  **Quiz**: A 10-question multiple-choice quiz based ONLY on the document content. Each question must have exactly 4 options.
+3.  **Mind Map**: Based ONLY on the provided document, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
 
 Document to analyze: {{media url=fileDataUri}}
 `,
