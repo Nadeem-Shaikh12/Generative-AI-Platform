@@ -34,16 +34,16 @@ function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
             <CarouselContent>
                 {flashcards.map((card, index) => (
                     <CarouselItem key={index}>
-                        <div className="p-1">
+                        <div className="p-1 perspective-1000">
                             <Card 
-                                className="h-64 flex items-center justify-center text-center p-6 cursor-pointer transform-style-3d transition-transform duration-500"
+                                className="h-64 relative transform-style-3d transition-transform duration-700 cursor-pointer"
                                 onClick={() => toggleFlip(index)}
                                 style={{ transform: flipped[index] ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
                             >
-                                <div className="absolute w-full h-full backface-hidden flex items-center justify-center">
+                                <div className="absolute w-full h-full backface-hidden flex items-center justify-center text-center p-6 bg-card rounded-lg">
                                     <p className="text-xl font-semibold">{card.front}</p>
                                 </div>
-                                <div className="absolute w-full h-full backface-hidden transform rotate-y-180 flex items-center justify-center">
+                                <div className="absolute w-full h-full backface-hidden transform-gpu rotate-y-180 flex items-center justify-center text-center p-6 bg-card rounded-lg">
                                     <p className="text-lg">{card.back}</p>
                                 </div>
                             </Card>
@@ -54,15 +54,15 @@ function FlashcardComponent({ flashcards }: { flashcards: Flashcard[] }) {
             <CarouselPrevious />
             <CarouselNext />
             <style jsx>{`
+                .perspective-1000 {
+                    perspective: 1000px;
+                }
                 .transform-style-3d {
                     transform-style: preserve-3d;
                 }
                 .backface-hidden {
                     backface-visibility: hidden;
                     -webkit-backface-visibility: hidden;
-                }
-                .transform {
-                    transform: rotateY(180deg);
                 }
                 .rotate-y-180 {
                     transform: rotateY(180deg);
