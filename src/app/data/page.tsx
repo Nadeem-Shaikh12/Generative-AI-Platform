@@ -39,14 +39,6 @@ export default function DataPage() {
     }
   }, [isClient]);
 
-  if (!isClient || loading) {
-    return (
-        <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
-            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-        </main>
-    );
-  }
-
   return (
     <main className="flex-1 p-4 md:p-6">
       <Card>
@@ -55,46 +47,52 @@ export default function DataPage() {
           <CardDescription>Your history of questions and uploaded documents.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Activity</TableHead>
-                <TableHead className="text-right">Date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {history.length > 0 ? (
-                history.map((item, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-2">
-                        {item.type === 'question' ? (
-                          <>
-                            <HelpCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                            <span>{item.content}</span>
-                          </>
-                        ) : (
-                           <Link href={`/study/${item.id}`} className="flex items-center gap-2 hover:underline">
-                             <Upload className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                             <span>{item.content}</span>
-                           </Link>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {format(new Date(item.timestamp), "yyyy-MM-dd HH:mm")}
-                    </TableCell>
+           {loading || !isClient ? (
+             <div className="flex items-center justify-center py-8">
+                <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
+             </div>
+           ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Activity</TableHead>
+                    <TableHead className="text-right">Date</TableHead>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                    <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
-                        No history yet. Ask a question or upload a document to get started.
-                    </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                </TableHeader>
+                <TableBody>
+                  {history.length > 0 ? (
+                    history.map((item, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            {item.type === 'question' ? (
+                              <>
+                                <HelpCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                <span>{item.content}</span>
+                              </>
+                            ) : (
+                              <Link href={`/study/${item.id}`} className="flex items-center gap-2 hover:underline">
+                                <Upload className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                <span>{item.content}</span>
+                              </Link>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {format(new Date(item.timestamp), "yyyy-MM-dd HH:mm")}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                        <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
+                            No history yet. Ask a question or upload a document to get started.
+                        </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+           )}
         </CardContent>
       </Card>
     </main>
