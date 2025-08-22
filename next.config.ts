@@ -1,4 +1,3 @@
-require('dotenv').config();
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -18,6 +17,13 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  webpack: (config, { isServer }) => {
+    // Exclude tesseract.js from server-side bundle
+    if (isServer) {
+        config.externals.push('tesseract.js');
+    }
+    return config;
   },
 };
 

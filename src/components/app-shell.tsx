@@ -4,7 +4,7 @@
 import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarTrigger} from '@/components/ui/sidebar';
 import { Toaster } from "@/components/ui/toaster"
-import { LayoutDashboard, Upload, Book, User, ListTodo } from 'lucide-react';
+import { LayoutDashboard, Upload, Book, User, ListTodo, Bot } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 
@@ -15,7 +15,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const isPublicPath = publicPaths.includes(pathname);
 
     if (isPublicPath) {
-        return <>{children}</>;
+        return (
+             <div className="flex flex-col min-h-screen">
+                <header className="flex items-center justify-between p-4 border-b">
+                    <div className="flex items-center gap-2">
+                        <Bot className="h-6 w-6 text-primary" />
+                        <h1 className="text-lg font-semibold">StudyAI</h1>
+                    </div>
+                    <ThemeToggle />
+                </header>
+                <main className="flex-1 flex flex-col">{children}</main>
+            </div>
+        );
     }
 
     return (
@@ -24,14 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SidebarContent>
                 <SidebarHeader>
                   <div className="flex items-center gap-2">
-                     <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        className="h-6 w-6"
-                        fill="currentColor"
-                      >
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-                      </svg>
+                     <Bot className="h-6 w-6 text-primary" />
                     <h1 className="text-lg font-semibold">StudyAI</h1>
                   </div>
                 </SidebarHeader>
