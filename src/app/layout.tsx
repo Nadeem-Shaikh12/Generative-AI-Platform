@@ -1,27 +1,22 @@
 
-"use client";
 import type {Metadata} from 'next';
 import './globals.css';
 import { AppShell } from '@/components/app-shell';
 import { ThemeProvider } from '@/components/theme-provider';
-import { useEffect, useState } from 'react';
+
+export const metadata: Metadata = {
+  title: 'StudyAI',
+  description: 'AI-powered study assistant',
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
   return (
     <html lang="en" suppressHydrationWarning>
        <head>
-        <title>StudyAI</title>
-        <meta name="description" content="AI-powered study assistant" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -33,7 +28,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {isClient ? <AppShell>{children}</AppShell> : null}
+          <AppShell>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>
