@@ -124,10 +124,10 @@ export default function Home() {
           <ScrollArea className="flex-grow mb-4 pr-4" ref={scrollAreaRef}>
             <div className="space-y-4">
               {messages.length === 0 ? (
-                <div className="text-center text-muted-foreground pt-10">
-                    <Bot className="h-12 w-12 mx-auto mb-2" />
-                    <h2 className="text-lg font-semibold">Welcome to StudyAI</h2>
-                    <p>Ask me anything, or create notes from your documents.</p>
+                <div className="text-center text-muted-foreground pt-10 flex flex-col items-center justify-center h-full">
+                    <BrainCircuit className="h-16 w-16 text-primary mb-4" />
+                    <h2 className="text-2xl font-semibold">Welcome to StudyAI</h2>
+                    <p className="text-lg">Ask me anything, or ask me to create notes.</p>
                 </div>
               ) : (
                 messages.map((message, index) => (

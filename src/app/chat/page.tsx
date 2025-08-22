@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -83,12 +83,12 @@ function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
                   ))}
                 </div>
               </RadioGroup>
-              <div className="mt-4">
+              <div className="mt-4 flex items-center gap-4">
                 <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
                     Check Answer
                 </Button>
-                {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
-                {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect.</p>}
+                {questionResults[index] === 'correct' && <div className="flex items-center text-green-600 font-bold"><CheckCircle2 className="mr-2" /> Correct!</div>}
+                {questionResults[index] === 'incorrect' && <div className="flex items-center text-red-600 font-bold"><XCircle className="mr-2" /> Incorrect.</div>}
               </div>
             </div>
           ))}
