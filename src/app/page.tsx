@@ -6,99 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { LoaderCircle, User, Bot, Send } from "lucide-react";
-import { chat, type ChatResponse } from "@/ai/flows/chat";
+import { chat } from "@/ai/flows/chat";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 
 type Message = {
     role: 'user' | 'model';
     content: string;
-    quiz?: ChatResponse['quiz'];
 };
-
-type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
-
-function QuizComponent({ quiz }: { quiz: ChatResponse['quiz'] }) {
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [results, setResults] = useState<Record<number, QuestionResult>>({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleAnswerChange = (questionIndex: number, optionIndex: number) => {
-    setSelectedAnswers(prev => ({
-      ...prev,
-      [questionIndex]: optionIndex,
-    }));
-  };
-  
-  const checkAnswers = () => {
-    const newResults: Record<number, QuestionResult> = {};
-    quiz.questions.forEach((q, index) => {
-      const isCorrect = selectedAnswers[index] === q.correctAnswerIndex;
-      newResults[index] = isCorrect ? 'correct' : 'incorrect';
-    });
-    setResults(newResults);
-    setSubmitted(true);
-  };
-
-  const getOptionClassName = (questionIndex: number, optionIndex: number) => {
-    if (!submitted) return '';
-
-    const isCorrectAnswer = optionIndex === quiz.questions[questionIndex].correctAnswerIndex;
-    const isSelectedAnswer = optionIndex === selectedAnswers[questionIndex];
-
-    if (isCorrectAnswer) return 'text-green-600 font-bold';
-    if (isSelectedAnswer && results[questionIndex] === 'incorrect') return 'text-red-600 line-through';
-    
-    return '';
-  };
-
-
-  return (
-     <Card className="mt-4 bg-secondary/50">
-        <CardHeader>
-            <CardTitle>Test Your Knowledge</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {quiz.questions.map((q, index) => (
-            <div key={index} className="p-4 border rounded-lg bg-background">
-              <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
-              <RadioGroup 
-                value={selectedAnswers[index]?.toString()} 
-                onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
-                disabled={submitted}
-              >
-                <div className="space-y-2">
-                  {q.options.map((option, i) => (
-                    <div key={i} className="flex items-center space-x-2">
-                       <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
-                       <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
-                        {option}
-                        {submitted && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct)</span>}
-                       </Label>
-                    </div>
-                  ))}
-                </div>
-              </RadioGroup>
-            </div>
-          ))}
-          {!submitted && (
-            <Button onClick={checkAnswers} disabled={Object.keys(selectedAnswers).length !== quiz.questions.length}>
-                Check Answers
-            </Button>
-          )}
-           {submitted && (
-            <div className="text-center font-bold">
-              You got {Object.values(results).filter(r => r === 'correct').length} out of {quiz.questions.length} correct!
-            </div>
-          )}
-        </CardContent>
-     </Card>
-  )
-}
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
@@ -128,7 +44,7 @@ export default function Home() {
 
     try {
       const response = await chat(currentPrompt);
-      const newAiMessage: Message = { role: 'model', content: response.answer, quiz: response.quiz };
+      const newAiMessage: Message = { role: 'model', content: response };
       setMessages(prev => [...prev, newAiMessage]);
     } catch (error) {
       console.error("Error fetching AI response:", error);
@@ -157,9 +73,6 @@ export default function Home() {
                     {message.role === 'model' && <Bot className="h-6 w-6 text-primary flex-shrink-0" />}
                     <div className={cn("p-3 rounded-lg max-w-[85%]", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                         <ReactMarkdown className="prose prose-sm max-w-none">{message.content}</ReactMarkdown>
-                        {message.role === 'model' && message.quiz && (
-                           <QuizComponent quiz={message.quiz} />
-                        )}
                     </div>
                     {message.role === 'user' && <User className="h-6 w-6 text-primary flex-shrink-0" />}
                     </div>

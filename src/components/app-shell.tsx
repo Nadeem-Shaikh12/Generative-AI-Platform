@@ -4,7 +4,7 @@
 import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarTrigger} from '@/components/ui/sidebar';
 import { Toaster } from "@/components/ui/toaster"
-import { LayoutDashboard, Upload, Book, ListTodo, Bot } from 'lucide-react';
+import { LayoutDashboard, Upload, Book, ListTodo, Bot, ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { useEffect, useState } from 'react';
@@ -14,6 +14,7 @@ const pageTitles: { [key: string]: string } = {
     "/upload": "Upload",
     "/data": "History",
     "/todo": "Todo List",
+    "/quiz": "Generative Quizzes",
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -53,6 +54,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Link href="/">
                           <LayoutDashboard />
                           <span>Dashboard</span>
+                        </Link>
+                      </SidebarMenuButton>
+                  </SidebarMenuItem>
+                   <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip="Quizzes" isActive={pathname === '/quiz'}>
+                        <Link href="/quiz">
+                          <ClipboardCheck />
+                          <span>Quizzes</span>
                         </Link>
                       </SidebarMenuButton>
                   </SidebarMenuItem>
