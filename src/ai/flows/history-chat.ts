@@ -41,8 +41,8 @@ const historyChatFlow = ai.defineFlow(
     if (prompt.toLowerCase().includes('convert to pdf') || prompt.toLowerCase().includes('create pdf')) {
       const lastModelMessage = history.slice().reverse().find(m => m.role === 'model');
       if (lastModelMessage) {
-        const pdfDataUri = await generatePdf(lastModelMessage.content);
-        return `pdf:${pdfDataUri}`; // Prefix to identify PDF response
+        const pdfUrl = await generatePdf(lastModelMessage.content);
+        return `pdf:${pdfUrl}`; // Prefix to identify PDF response
       } else {
         return "There's nothing to convert to a PDF yet. Please ask for notes first.";
       }

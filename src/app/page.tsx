@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles, RefreshCw, Download } from 'lucide-react';
+import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles, RefreshCw, Download, FileText } from 'lucide-react';
 import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
@@ -193,12 +193,12 @@ export default function Home() {
 
   const MessageContent = ({ content }: { content: string }) => {
     if (content.startsWith('pdf:')) {
-      const pdfDataUri = content.substring(4);
+      const pdfUrl = content.substring(4);
       return (
         <Button asChild>
-          <a href={pdfDataUri} download="notes.pdf">
-            <Download className="mr-2" />
-            Download PDF
+          <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+            <FileText className="mr-2" />
+            View PDF
           </a>
         </Button>
       );
