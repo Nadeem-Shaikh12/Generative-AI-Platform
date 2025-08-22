@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User } from 'lucide-react';
+import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles } from 'lucide-react';
 import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
@@ -95,7 +95,7 @@ export default function Home() {
     setIsLoading(false);
   };
   
-  const handleGenerateQuiz = async () => {
+  const handleGenerateQuizFromContext = async () => {
     const lastModelMessage = messages.slice().reverse().find(m => m.role === 'model');
     const lastUserMessage = messages.slice().reverse().find(m => m.role === 'user');
     
@@ -103,6 +103,7 @@ export default function Home() {
 
     setIsGeneratingQuiz(true);
     setQuiz(null);
+    setMessages([]);
     setSelectedAnswers({});
     setQuestionResults({});
 
@@ -121,6 +122,34 @@ export default function Home() {
     }
     setIsGeneratingQuiz(false);
   };
+  
+  const handleGenerateQuizFromTopic = async () => {
+    if (!query) return;
+
+    setIsGeneratingQuiz(true);
+    setQuiz(null);
+    setMessages([]);
+    setSelectedAnswers({});
+    setQuestionResults({});
+    const topic = query;
+    setQuery("");
+
+    try {
+      // We pass an empty context so the AI uses its general knowledge.
+      const quizResult = await generateQuiz({ topic: topic, context: "" });
+      setQuiz(quizResult);
+      // Initialize results state
+      const initialResults: Record<number, QuestionResult> = {};
+      quizResult.questions.forEach((_, index) => {
+        initialResults[index] = 'unanswered';
+      });
+      setQuestionResults(initialResults);
+    } catch (error) {
+      console.error("Error generating quiz from topic:", error);
+    }
+    setIsGeneratingQuiz(false);
+  };
+
 
   const handleAnswerChange = (questionIndex: number, optionIndex: number) => {
     setSelectedAnswers(prev => ({
@@ -154,11 +183,22 @@ export default function Home() {
 
   const lastModelMessageContent = messages.slice().reverse().find(m => m.role === 'model')?.content;
 
+  const displayState = quiz ? 'quiz' : (messages.length > 0 || isLoading ? 'chat' : 'empty');
+
+
   return (
     <main className="flex flex-col h-[calc(100vh-4rem)] w-full">
       <div className="flex-grow overflow-y-auto">
         <div className="w-full max-w-2xl mx-auto p-4 md:p-6">
-            {messages.length > 0 || isLoading ? (
+            {displayState === 'empty' && (
+              <div className="flex h-[calc(100vh-12rem)] flex-col items-center justify-center text-center">
+                <BookOpen className="h-16 w-16 text-muted-foreground" />
+                <h2 className="mt-4 text-2xl font-semibold">Start Learning</h2>
+                <p className="mt-2 text-muted-foreground">Ask anything or generate a quiz to begin.</p>
+              </div>
+            )}
+
+            {displayState === 'chat' && (
               <div className="space-y-6">
                 {messages.map((message, index) => (
                   <Card key={index} className="rounded-xl">
@@ -192,7 +232,7 @@ export default function Home() {
 
                 {!isLoading && lastModelMessageContent && (
                   <div className="flex justify-end">
-                    <Button onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !lastModelMessageContent}>
+                    <Button onClick={handleGenerateQuizFromContext} disabled={isGeneratingQuiz || !lastModelMessageContent}>
                       {isGeneratingQuiz ? (
                         <>
                           <LoaderCircle className="animate-spin mr-2" />
@@ -201,67 +241,61 @@ export default function Home() {
                       ) : (
                         <>
                           <BrainCircuit className="mr-2" />
-                          Generate Quiz
+                          Generate Quiz on Conversation
                         </>
                       )}
                     </Button>
                   </div>
                 )}
+              </div>
+            )}
                 
-                {isGeneratingQuiz && (
-                    <div className="flex items-center justify-center pt-10">
-                        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-                         <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
-                    </div>
-                )}
+            {isGeneratingQuiz && (
+                <div className="flex items-center justify-center pt-10">
+                    <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+                     <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
+                </div>
+            )}
 
-                {quiz && (
-                  <Card className="mt-6">
-                    <CardHeader>
-                      <CardTitle>Quiz on: {messages.find(m => m.role === 'user')?.content}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                       <div className="space-y-6">
-                        {quiz.questions.map((q, index) => (
-                          <div key={index} className="p-4 border rounded-lg">
-                            <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
-                            <RadioGroup 
-                              value={selectedAnswers[index]?.toString()} 
-                              onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
-                              disabled={questionResults[index] !== 'unanswered'}
-                            >
-                              <div className="space-y-2">
-                                {q.options.map((option, i) => (
-                                  <div key={i} className="flex items-center space-x-2">
-                                     <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
-                                     <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
-                                      {option}
-                                      {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
-                                     </Label>
-                                  </div>
-                                ))}
+            {displayState === 'quiz' && quiz && (
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle>Quiz Time!</CardTitle>
+                </CardHeader>
+                <CardContent>
+                   <div className="space-y-6">
+                    {quiz.questions.map((q, index) => (
+                      <div key={index} className="p-4 border rounded-lg">
+                        <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
+                        <RadioGroup 
+                          value={selectedAnswers[index]?.toString()} 
+                          onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
+                          disabled={questionResults[index] !== 'unanswered'}
+                        >
+                          <div className="space-y-2">
+                            {q.options.map((option, i) => (
+                              <div key={i} className="flex items-center space-x-2">
+                                 <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
+                                 <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
+                                  {option}
+                                  {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
+                                 </Label>
                               </div>
-                            </RadioGroup>
-                            <div className="mt-4">
-                              <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
-                                Check Answer
-                              </Button>
-                              {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
-                              {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect. Try again or check the correct answer.</p>}
-                            </div>
+                            ))}
                           </div>
-                        ))}
+                        </RadioGroup>
+                        <div className="mt-4">
+                          <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
+                            Check Answer
+                          </Button>
+                          {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
+                          {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect. The correct answer is marked in green.</p>}
+                        </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            ) : (
-              <div className="flex h-[calc(100vh-12rem)] flex-col items-center justify-center text-center">
-                <BookOpen className="h-16 w-16 text-muted-foreground" />
-                <h2 className="mt-4 text-2xl font-semibold">Start Learning</h2>
-                <p className="mt-2 text-muted-foreground">Ask anything to begin your study session.</p>
-              </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             )}
         </div>
       </div>
@@ -270,24 +304,35 @@ export default function Home() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Ask me anything about your documents..."
+            placeholder="Ask me anything or enter a topic for a quiz..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="pl-10 py-6 text-base"
-            disabled={isLoading}
+            className="pl-10 pr-40 py-6 text-base"
+            disabled={isLoading || isGeneratingQuiz}
           />
-          <Button
-            type="submit"
-            className="absolute right-3 top-1/2 -translate-y-1/2"
-            size="sm"
-            disabled={isLoading || !query}
-          >
-            {isLoading ? (
-              <LoaderCircle className="animate-spin" />
-            ) : (
-              <span>Send</span>
-            )}
-          </Button>
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleGenerateQuizFromTopic}
+              disabled={isLoading || isGeneratingQuiz || !query}
+            >
+              {isGeneratingQuiz ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
+              <span>Quiz</span>
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isLoading || isGeneratingQuiz || !query}
+            >
+              {isLoading ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                <span>Send</span>
+              )}
+            </Button>
+          </div>
         </form>
       </div>
     </main>
