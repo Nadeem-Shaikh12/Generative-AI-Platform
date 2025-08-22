@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, GitFork } from 'lucide-react';
@@ -215,10 +215,11 @@ function TutorComponent({ context }: { context: string }) {
 }
 
 
-export default function StudyPage({ params: { id } }: { params: { id: string } }) {
+export default function StudyPage({ params }: { params: Promise<{ id: string }> }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { id } = use(params);
 
   useEffect(() => {
     if (id) {
