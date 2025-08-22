@@ -41,7 +41,7 @@ export type Quiz = z.infer<typeof QuizSchema>;
 // MindMap-related Schemas and Types
 const MindMapNodeSchema: z.ZodType<MindMapNode> = z.object({
   title: z.string().describe('The title of the mind map node.'),
-  children: z.array(z.lazy(() => MindMapNodeSchema)).describe('An array of child nodes.'),
+  children: z.lazy(() => z.array(MindMapNodeSchema)).describe('An array of child nodes.'),
 });
 export type MindMapNode = {
   title: string;
@@ -119,8 +119,8 @@ const summaryFlow = ai.defineFlow(
 
 
 // 2. Quiz Generation Flow
-const quizPrompt = ai.definePrompt({
-    name: 'quizPrompt',
+const quizGenerationPrompt = ai.definePrompt({
+    name: 'quizGenerationPrompt',
     input: {schema: DocumentContextSchema},
     output: {schema: QuizSchema},
     prompt: `You are an expert educator. Based ONLY on the provided document text, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
@@ -136,7 +136,7 @@ const quizFlow = ai.defineFlow(
     outputSchema: QuizSchema,
   },
   async (input) => {
-    const {output} = await quizPrompt(input);
+    const {output} = await quizGenerationPrompt(input);
     if (!output) throw new Error("Quiz generation failed.");
     return output;
   }

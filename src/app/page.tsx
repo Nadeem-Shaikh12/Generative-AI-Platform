@@ -8,12 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles, RefreshCw, Download, FileText } from 'lucide-react';
 import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
-import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import type { StudyGuide } from "@/ai/flows/summarize";
+import type { StudyGuide, Quiz } from "@/ai/flows/summarize";
 
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
@@ -96,56 +95,11 @@ export default function Home() {
   };
   
   const handleGenerateQuizFromContext = async () => {
-    const lastModelMessage = messages.slice().reverse().find(m => m.role === 'model');
-    const lastUserMessage = messages.slice().reverse().find(m => m.role === 'user');
-    
-    if (!lastModelMessage || !lastUserMessage) return;
-
-    setIsGeneratingQuiz(true);
-    setQuiz(null);
-    setSelectedAnswers({});
-    setQuestionResults({});
-
-    try {
-      const quizResult = await generateQuiz({ topic: lastUserMessage.content, context: lastModelMessage.content });
-      setQuiz(quizResult);
-      // Initialize results state
-      const initialResults: Record<number, QuestionResult> = {};
-      quizResult.questions.forEach((_, index) => {
-        initialResults[index] = 'unanswered';
-      });
-      setQuestionResults(initialResults);
-    } catch (error) {
-      console.error("Error generating quiz:", error);
-      // You might want to show a toast or an error message to the user
-    }
-    setIsGeneratingQuiz(false);
+    // This feature is currently not supported as there's no generateQuiz flow.
   };
   
   const handleGenerateQuizFromTopic = async () => {
-    if (!query) return;
-
-    setIsGeneratingQuiz(true);
-    setQuiz(null);
-    setSelectedAnswers({});
-    setQuestionResults({});
-    const topic = query;
-    setQuery("");
-
-    try {
-      // We pass an empty context so the AI uses its general knowledge.
-      const quizResult = await generateQuiz({ topic: topic, context: "" });
-      setQuiz(quizResult);
-      // Initialize results state
-      const initialResults: Record<number, QuestionResult> = {};
-      quizResult.questions.forEach((_, index) => {
-        initialResults[index] = 'unanswered';
-      });
-      setQuestionResults(initialResults);
-    } catch (error) {
-      console.error("Error generating quiz from topic:", error);
-    }
-    setIsGeneratingQuiz(false);
+     // This feature is currently not supported as there's no generateQuiz flow.
   };
 
 
@@ -223,7 +177,7 @@ export default function Home() {
               <div className="flex h-[calc(100vh-12rem)] flex-col items-center justify-center text-center">
                 <BookOpen className="h-16 w-16 text-muted-foreground" />
                 <h2 className="mt-4 text-2xl font-semibold">Start Learning</h2>
-                <p className="mt-2 text-muted-foreground">Ask anything or generate a quiz to begin.</p>
+                <p className="mt-2 text-muted-foreground">Ask anything or upload a document to begin.</p>
               </div>
             )}
 
@@ -333,23 +287,13 @@ export default function Home() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Ask me anything or enter a topic for a quiz..."
+            placeholder="Ask me anything..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="pl-10 pr-40 py-6 text-base"
+            className="pl-10 pr-24 py-6 text-base"
             disabled={isLoading || isGeneratingQuiz}
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleGenerateQuizFromTopic}
-              disabled={isLoading || isGeneratingQuiz || !query}
-            >
-              {isGeneratingQuiz ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-              <span>Quiz</span>
-            </Button>
             <Button
               type="submit"
               size="sm"
