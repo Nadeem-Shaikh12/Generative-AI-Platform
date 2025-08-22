@@ -123,41 +123,47 @@ export default function UploadPage() {
           <CardDescription>Upload a PDF, Word, image, or text document to generate a personalized study guide.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div {...getRootProps()}>
-            <input {...getInputProps()} />
-            {file ? (
-              <div className="flex items-center justify-between p-4 border rounded-md">
-                <div className="flex items-center gap-3">
-                  <File className="h-6 w-6 text-primary" />
-                  <span>{file.name}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                   <Button variant="ghost" size="icon" onClick={open} aria-label="Upload another file">
-                     <Upload className="h-4 w-4" />
-                   </Button>
-                  <Button variant="ghost" size="icon" onClick={removeFile} aria-label="Remove file">
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
+           {!isClient ? (
+              <div className="flex items-center justify-center p-12">
+                  <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
               </div>
-            ) : (
-              <div
-                onClick={open}
-                className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-md cursor-pointer transition-colors ${
-                  isDragActive ? 'border-primary bg-primary/10' : 'border-border'
-                }`}
-              >
-                <UploadCloud className="h-12 w-12 text-muted-foreground" />
-                <p className="mt-4 text-center text-muted-foreground">
-                  {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a document here, or click to select a file"}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">Supported formats: PDF, DOCX, DOC, TXT, PNG, JPG</p>
-              </div>
-            )}
-          </div>
+           ) : (
+            <div {...getRootProps()}>
+                <input {...getInputProps()} />
+                {file ? (
+                <div className="flex items-center justify-between p-4 border rounded-md">
+                    <div className="flex items-center gap-3">
+                    <File className="h-6 w-6 text-primary" />
+                    <span>{file.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={open} aria-label="Upload another file">
+                        <Upload className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={removeFile} aria-label="Remove file">
+                        <X className="h-4 w-4" />
+                    </Button>
+                    </div>
+                </div>
+                ) : (
+                <div
+                    onClick={open}
+                    className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-md cursor-pointer transition-colors ${
+                    isDragActive ? 'border-primary bg-primary/10' : 'border-border'
+                    }`}
+                >
+                    <UploadCloud className="h-12 w-12 text-muted-foreground" />
+                    <p className="mt-4 text-center text-muted-foreground">
+                    {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a document here, or click to select a file"}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">Supported formats: PDF, DOCX, DOC, TXT, PNG, JPG</p>
+                </div>
+                )}
+            </div>
+           )}
         </CardContent>
         <CardFooter>
-          <Button onClick={handleGenerate} disabled={!file || isLoading} className="w-full">
+          <Button onClick={handleGenerate} disabled={!file || isLoading || !isClient} className="w-full">
             {isLoading ? (
               <>
                 <LoaderCircle className="animate-spin mr-2" />

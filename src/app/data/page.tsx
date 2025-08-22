@@ -28,13 +28,18 @@ export default function DataPage() {
     if (isClient) {
         const storedHistory = localStorage.getItem("studyHistory");
         if (storedHistory) {
-          setHistory(JSON.parse(storedHistory));
+          try {
+            setHistory(JSON.parse(storedHistory));
+          } catch (e) {
+            console.error("Failed to parse history from localStorage", e);
+            setHistory([]);
+          }
         }
         setLoading(false);
     }
   }, [isClient]);
 
-  if (loading) {
+  if (!isClient || loading) {
     return (
         <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
             <LoaderCircle className="h-10 w-10 animate-spin text-primary" />

@@ -19,20 +19,33 @@ export default function TodoPage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [newTodo, setNewTodo] = useState("");
   const [loading, setLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    const storedTodos = localStorage.getItem("todos");
-    if (storedTodos) {
-      setTodos(JSON.parse(storedTodos));
-    }
-    setLoading(false);
+    setIsClient(true);
   }, []);
 
+
   useEffect(() => {
-    if(!loading) {
+    if (isClient) {
+      const storedTodos = localStorage.getItem("todos");
+      if (storedTodos) {
+        try {
+          setTodos(JSON.parse(storedTodos));
+        } catch (e) {
+          console.error("Failed to parse todos from localStorage", e);
+          setTodos([]);
+        }
+      }
+      setLoading(false);
+    }
+  }, [isClient]);
+
+  useEffect(() => {
+    if(isClient && !loading) {
       localStorage.setItem("todos", JSON.stringify(todos));
     }
-  }, [todos, loading]);
+  }, [todos, loading, isClient]);
 
   const handleAddTodo = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,7 +89,7 @@ export default function TodoPage() {
             />
             <Button type="submit">Add Task</Button>
           </form>
-           {loading ? (
+           {loading || !isClient ? (
              <div className="flex items-center justify-center py-8">
                 <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
              </div>
@@ -109,7 +122,7 @@ export default function TodoPage() {
            )}
         </CardContent>
         <CardFooter>
-            {!loading && (
+            {!loading && isClient && (
                  <p className="text-sm text-muted-foreground">
                     {completedCount} of {totalCount} tasks completed.
                 </p>
