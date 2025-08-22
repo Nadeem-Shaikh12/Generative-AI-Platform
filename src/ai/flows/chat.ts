@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A simple chat flow.
@@ -21,6 +22,7 @@ const chatFlow = ai.defineFlow(
   },
   async (prompt) => {
     const llmResponse = await ai.generate({
+      model: googleAI.model('gemini-1.5-pro-latest'),
       prompt: prompt,
       system: `Assume the current date is Thursday, August 22, 2025.`,
     });
