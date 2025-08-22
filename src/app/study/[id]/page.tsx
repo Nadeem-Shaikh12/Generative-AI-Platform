@@ -4,10 +4,9 @@
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, GitFork, Download } from 'lucide-react';
+import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, GitFork } from 'lucide-react';
 import type { StudyGuide, Quiz, MindMapNode } from "@/ai/flows/summarize";
 import { askTutor } from "@/ai/flows/tutor";
-import { generatePdf } from "@/ai/flows/pdf";
 import ReactMarkdown from "react-markdown";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -16,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { useToast } from "@/hooks/use-toast";
 
 
 type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
@@ -222,9 +220,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
   const { id } = params;
-  const { toast } = useToast();
 
   useEffect(() => {
     if (id) {
@@ -249,23 +245,6 @@ export default function StudyPage({ params }: { params: { id: string } }) {
     setLoading(false);
   }, [id]);
 
-  const handleDownloadPdf = async () => {
-    if (!studyGuide) return;
-    setIsDownloading(true);
-    try {
-      const pdfUrl = await generatePdf(studyGuide.summary);
-      window.open(pdfUrl, '_blank');
-    } catch (error) {
-      console.error("Error generating PDF:", error);
-      toast({
-        variant: "destructive",
-        title: "Download Failed",
-        description: "Could not generate the PDF for download.",
-      });
-    } finally {
-      setIsDownloading(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -297,10 +276,6 @@ export default function StudyPage({ params }: { params: { id: string } }) {
     <main className="flex-1 p-4 md:p-6">
        <div className="mb-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold">Study Guide for: {studyGuide.fileName}</h1>
-          <Button onClick={handleDownloadPdf} disabled={isDownloading}>
-            {isDownloading ? <LoaderCircle className="animate-spin mr-2" /> : <Download className="mr-2" />}
-            Download as PDF
-          </Button>
         </div>
       <Tabs defaultValue="summary" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-4">
