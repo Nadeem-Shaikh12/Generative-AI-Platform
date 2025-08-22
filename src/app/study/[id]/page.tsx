@@ -275,7 +275,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
   return (
     <main className="flex-1 p-4 md:p-6">
        <div className="mb-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Study Guide for: {studyGuide.fileName}</h1>
+        <h1 className="text-2xl font-bold">Study Guide for: {studyGuide.fileName}</h1>
         </div>
       <Tabs defaultValue="summary" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-4">
@@ -345,3 +345,4 @@ export default function StudyPage({ params }: { params: { id: string } }) {
     </main>
   );
 }
+

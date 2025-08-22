@@ -126,3 +126,4 @@ export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide
     mindMap,
   };
 }
+
