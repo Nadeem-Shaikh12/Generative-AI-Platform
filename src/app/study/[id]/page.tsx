@@ -215,11 +215,10 @@ function TutorComponent({ context }: { context: string }) {
 }
 
 
-export default function StudyPage({ params }: { params: { id: string } }) {
+export default function StudyPage({ params: { id } }: { params: { id: string } }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { id } = params;
 
   useEffect(() => {
     if (id) {
