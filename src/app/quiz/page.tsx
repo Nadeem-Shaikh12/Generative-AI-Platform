@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoaderCircle } from "lucide-react";
@@ -15,8 +15,15 @@ type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
 
 function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [results, setResults] = useState<Record<number, QuestionResult>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
+
+   useEffect(() => {
+    const initialResults: Record<number, QuestionResult> = {};
+    quiz.questions.forEach((_, index) => {
+      initialResults[index] = 'unanswered';
+    });
+    setQuestionResults(initialResults);
+  }, [quiz]);
 
   const handleAnswerChange = (questionIndex: number, optionIndex: number) => {
     setSelectedAnswers(prev => ({
@@ -25,24 +32,25 @@ function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
     }));
   };
   
-  const checkAnswers = () => {
-    const newResults: Record<number, QuestionResult> = {};
-    quiz.questions.forEach((q, index) => {
-      const isCorrect = selectedAnswers[index] === q.correctAnswerIndex;
-      newResults[index] = isCorrect ? 'correct' : 'incorrect';
-    });
-    setResults(newResults);
-    setSubmitted(true);
+  const checkAnswer = (questionIndex: number) => {
+    if (selectedAnswers[questionIndex] === undefined || !quiz) return;
+
+    const isCorrect = selectedAnswers[questionIndex] === quiz.questions[questionIndex].correctAnswerIndex;
+    setQuestionResults(prev => ({
+      ...prev,
+      [questionIndex]: isCorrect ? 'correct' : 'incorrect',
+    }));
   };
 
   const getOptionClassName = (questionIndex: number, optionIndex: number) => {
-    if (!submitted) return '';
+    const result = questionResults[questionIndex];
+    if (result === 'unanswered') return '';
 
     const isCorrectAnswer = optionIndex === quiz.questions[questionIndex].correctAnswerIndex;
     const isSelectedAnswer = optionIndex === selectedAnswers[questionIndex];
 
     if (isCorrectAnswer) return 'text-green-600 font-bold';
-    if (isSelectedAnswer && results[questionIndex] === 'incorrect') return 'text-red-600 line-through';
+    if (isSelectedAnswer && result === 'incorrect') return 'text-red-600 line-through';
     
     return '';
   };
@@ -61,7 +69,7 @@ function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
               <RadioGroup 
                 value={selectedAnswers[index]?.toString()} 
                 onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
-                disabled={submitted}
+                disabled={questionResults[index] !== 'unanswered'}
               >
                 <div className="space-y-2">
                   {q.options.map((option, i) => (
@@ -69,27 +77,22 @@ function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
                        <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
                        <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
                         {option}
-                        {submitted && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct)</span>}
+                        {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
                        </Label>
                     </div>
                   ))}
                 </div>
               </RadioGroup>
+              <div className="mt-4">
+                <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
+                    Check Answer
+                </Button>
+                {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
+                {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect.</p>}
+              </div>
             </div>
           ))}
         </CardContent>
-        <CardFooter className="flex-col items-stretch gap-4">
-             {!submitted && (
-                <Button onClick={checkAnswers} disabled={Object.keys(selectedAnswers).length !== quiz.questions.length}>
-                    Check Answers
-                </Button>
-            )}
-            {submitted && (
-                <div className="text-center font-bold p-4 bg-primary/10 rounded-md">
-                You got {Object.values(results).filter(r => r === 'correct').length} out of {quiz.questions.length} correct!
-                </div>
-            )}
-        </CardFooter>
      </Card>
   )
 }
