@@ -5,3 +5,4 @@ import './flows/summarize';
 import './flows/tutor';
 import './flows/history-chat';
 import './flows/ocr';
+import './flows/pdf';
