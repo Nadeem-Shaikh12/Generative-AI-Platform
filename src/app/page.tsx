@@ -119,14 +119,6 @@ export default function Home() {
 
   return (
     <main className="flex-1 flex flex-col p-4 md:p-6 h-[calc(100vh_-_65px)]">
-         <div className="flex justify-end mb-4">
-            <Button asChild>
-                <Link href="/chat">
-                    <BrainCircuit className="mr-2" />
-                    Generate Quiz
-                </Link>
-            </Button>
-        </div>
       <Card className="flex-grow flex flex-col">
         <CardContent className="flex-grow p-4 flex flex-col">
           <ScrollArea className="flex-grow mb-4 pr-4" ref={scrollAreaRef}>

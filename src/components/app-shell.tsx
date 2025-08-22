@@ -20,7 +20,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     const getTitle = (path: string) => {
         if (path.startsWith('/study/')) return "Study Guide";
-        if (path.startsWith('/chat')) return "Generative Quizzes";
         return pageTitles[path] || "Dashboard";
     }
 
