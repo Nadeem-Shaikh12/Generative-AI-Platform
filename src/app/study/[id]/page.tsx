@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, ClipboardCheck, BrainCircuit, LoaderCircle, Bot, User, Send, GitFork, Download } from 'lucide-react';
@@ -218,12 +218,12 @@ function TutorComponent({ context }: { context: string }) {
 }
 
 
-export default function StudyPage({ params }: { params: Promise<{ id: string }> }) {
+export default function StudyPage({ params }: { params: { id: string } }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
-  const { id } = use(params);
+  const { id } = params;
   const { toast } = useToast();
 
   useEffect(() => {
@@ -253,13 +253,8 @@ export default function StudyPage({ params }: { params: Promise<{ id: string }> 
     if (!studyGuide) return;
     setIsDownloading(true);
     try {
-      const pdfDataUri = await generatePdf(studyGuide.summary);
-      const link = document.createElement("a");
-      link.href = pdfDataUri;
-      link.download = `${studyGuide.fileName.replace(/\.[^/.]+$/, "")}_summary.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const pdfUrl = await generatePdf(studyGuide.summary);
+      window.open(pdfUrl, '_blank');
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
