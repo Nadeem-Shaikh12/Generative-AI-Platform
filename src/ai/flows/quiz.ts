@@ -28,9 +28,9 @@ const quizGenerationPrompt = ai.definePrompt({
     name: 'quizGenerationPrompt',
     input: { schema: z.string() },
     output: { schema: QuizSchema },
-    prompt: `You are an expert educator. Based on the subject matter of the following user question, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
+    prompt: `You are an expert educator. Based on the following user input, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
 
-User Question:
+User Input:
 ---
 {{{input}}}
 ---`,

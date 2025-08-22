@@ -126,7 +126,7 @@ export default function QuizPage() {
          <Card>
             <CardHeader>
                 <CardTitle>Generate a Quiz</CardTitle>
-                <CardDescription>Ask a question and StudyAI will create a 10-question multiple-choice quiz based on its subject matter.</CardDescription>
+                <CardDescription>Enter a topic or question below, and StudyAI will create a 10-question multiple-choice quiz based on it.</CardDescription>
             </CardHeader>
             <form onSubmit={handleGenerateQuiz}>
                 <CardContent>
