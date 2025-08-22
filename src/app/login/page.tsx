@@ -10,6 +10,7 @@ import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -67,6 +68,12 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+             <p className="text-sm text-center text-muted-foreground">
+                Don't have an account?{' '}
+                <Link href="/signup" className="underline hover:text-primary">
+                    Sign up
+                </Link>
+             </p>
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" disabled={loading}>

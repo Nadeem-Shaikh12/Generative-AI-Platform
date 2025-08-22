@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, signOut, User as FirebaseUser } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, LogOut, LogIn } from "lucide-react";
+import { LoaderCircle, LogOut, LogIn, UserPlus } from "lucide-react";
 import Link from 'next/link';
 
 export default function ProfilePage() {
@@ -64,16 +64,22 @@ export default function ProfilePage() {
           <>
             <CardHeader>
               <CardTitle>Not Logged In</CardTitle>
-              <CardDescription>Please log in to view your profile.</CardDescription>
+              <CardDescription>Log in or sign up to get started.</CardDescription>
             </CardHeader>
             <CardContent>
                <p className="text-center text-muted-foreground">You are not authenticated.</p>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col space-y-2">
                 <Button asChild className="w-full">
                     <Link href="/login">
                         <LogIn className="mr-2" />
                         Go to Login
+                    </Link>
+                </Button>
+                 <Button asChild variant="secondary" className="w-full">
+                    <Link href="/signup">
+                        <UserPlus className="mr-2" />
+                       Sign Up
                     </Link>
                 </Button>
             </CardFooter>
