@@ -15,9 +15,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // auth might be null on first render, so we wait.
+    // auth might be null on first render if not initialized yet client-side.
     if (!auth) {
-        setLoading(false); // Set loading to false if firebase is not available.
+        // We can't check auth state yet, so we'll wait.
+        // The effect will re-run once auth is available.
+        setLoading(false); 
         return;
     }
     const unsubscribe = onAuthStateChanged(auth, (user) => {

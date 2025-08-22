@@ -24,7 +24,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     if (!auth) {
-        setError("Firebase not initialized");
+        setError("Firebase is not available. Please try again in a moment.");
         setLoading(false);
         return;
     }

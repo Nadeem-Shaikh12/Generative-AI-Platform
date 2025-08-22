@@ -25,7 +25,7 @@ export default function SignupPage() {
     setError(null);
 
     if (!auth) {
-        setError("Firebase not initialized");
+        setError("Firebase is not available. Please try again in a moment.");
         setLoading(false);
         return;
     }
