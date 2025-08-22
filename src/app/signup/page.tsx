@@ -25,7 +25,7 @@ export default function SignupPage() {
     setError(null);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      router.push('/profile'); // Redirect to profile on successful signup
+      router.push('/'); // Redirect to dashboard on successful signup
     } catch (error: any) {
       setError(error.message);
     } finally {

@@ -25,7 +25,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push('/profile'); // Redirect to profile on successful login
+      router.push('/'); // Redirect to dashboard on successful login
     } catch (error: any) {
       setError(error.message);
     } finally {
