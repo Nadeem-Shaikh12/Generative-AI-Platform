@@ -18,14 +18,21 @@ type HistoryItem = {
 export default function DataPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    const storedHistory = localStorage.getItem("studyHistory");
-    if (storedHistory) {
-      setHistory(JSON.parse(storedHistory));
-    }
-    setLoading(false);
+    setIsClient(true);
   }, []);
+
+  useEffect(() => {
+    if (isClient) {
+        const storedHistory = localStorage.getItem("studyHistory");
+        if (storedHistory) {
+          setHistory(JSON.parse(storedHistory));
+        }
+        setLoading(false);
+    }
+  }, [isClient]);
 
   if (loading) {
     return (

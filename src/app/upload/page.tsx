@@ -75,7 +75,7 @@ export default function UploadPage() {
   }
 
   const handleGenerate = async () => {
-    if (file) {
+    if (file && isClient) {
       setIsLoading(true);
       try {
         const reader = new FileReader();
