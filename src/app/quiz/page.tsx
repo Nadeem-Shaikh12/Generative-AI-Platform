@@ -123,14 +123,14 @@ export default function QuizPage() {
          <Card>
             <CardHeader>
                 <CardTitle>Generate a Quiz</CardTitle>
-                <CardDescription>Enter any topic and StudyAI will create a 10-question multiple-choice quiz for you.</CardDescription>
+                <CardDescription>Ask a question and StudyAI will create a 10-question multiple-choice quiz based on its subject matter.</CardDescription>
             </CardHeader>
             <form onSubmit={handleGenerateQuiz}>
                 <CardContent>
                     <Input
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    placeholder="e.g., The Mitochondria, The American Revolution, Quantum Physics"
+                    placeholder="e.g., What are the main causes of the American Revolution?"
                     disabled={loading}
                     />
                 </CardContent>
