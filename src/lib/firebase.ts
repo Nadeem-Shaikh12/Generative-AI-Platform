@@ -1,4 +1,3 @@
-
 // src/lib/firebase.ts
 import { initializeApp, getApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -8,9 +7,10 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let analytics: Analytics | null = null;
 
+// This function should only be called on the client side.
 function initializeClientFirebase() {
     if (typeof window !== 'undefined') {
-        if (getApps().length === 0) {
+        if (!getApps().length) {
             const firebaseConfig = {
                 apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
                 authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
