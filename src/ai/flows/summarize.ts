@@ -11,7 +11,6 @@
 import {ai} from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
-import { extractText } from './ocr';
 
 // Input Schema
 const SummarizePdfInputSchema = z.object({
@@ -59,19 +58,18 @@ const StudyGuideSchema = z.object({
 });
 export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 
+// Schema for document context for sub-flows
 const DocumentContextSchema = z.object({
-    context: z.string().describe("The extracted text content of the document."),
+    fileDataUri: z.string()
 });
 
 // Main exported function that runs the flows in parallel
 export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide> {
-  // First, extract text using OCR
-  const documentText = await extractText(input.fileDataUri);
 
   const [summary, quiz, mindMap] = await Promise.all([
-    summaryFlow({ context: documentText }),
-    quizFlow({ context: documentText }),
-    mindMapFlow({ context: documentText })
+    summaryFlow({ fileDataUri: input.fileDataUri }),
+    quizFlow({ fileDataUri: input.fileDataUri }),
+    mindMapFlow({ fileDataUri: input.fileDataUri })
   ]);
 
   if (!summary || !quiz || !mindMap) {
@@ -93,10 +91,10 @@ const summaryPrompt = ai.definePrompt({
     input: {schema: DocumentContextSchema},
     output: {schema: z.string()},
     model: googleAI.model('gemini-1.5-flash'),
-    prompt: `Analyze the provided document text and create a comprehensive summary of the key concepts, main points, and important information.
+    prompt: `Analyze the provided document and create a comprehensive summary of the key concepts, main points, and important information.
 
-Document Content:
-{{{context}}}`
+Document:
+{{media url=fileDataUri}}`
 });
 
 const summaryFlow = ai.defineFlow(
@@ -119,10 +117,10 @@ const quizPrompt = ai.definePrompt({
     input: {schema: DocumentContextSchema},
     output: {schema: QuizSchema},
     model: googleAI.model('gemini-1.5-flash'),
-    prompt: `You are an expert educator. Based ONLY on the provided document content, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
+    prompt: `You are an expert educator. Based ONLY on the provided document, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
 
-Document Content:
-{{{context}}}`
+Document:
+{{media url=fileDataUri}}`
 });
 
 const quizFlow = ai.defineFlow(
@@ -144,10 +142,10 @@ const mindMapPrompt = ai.definePrompt({
     input: {schema: DocumentContextSchema},
     output: {schema: MindMapNodeSchema},
     model: googleAI.model('gemini-1.5-flash'),
-    prompt: `Based ONLY on the provided document content, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+    prompt: `Based ONLY on the provided document, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
 
-Document Content:
-{{{context}}}`
+Document:
+{{media url=fileDataUri}}`
 });
 
 const mindMapFlow = ai.defineFlow(

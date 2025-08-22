@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,13 @@ type HistoryItem = {
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles && acceptedFiles.length > 0) {
@@ -34,6 +39,8 @@ export default function UploadPage() {
     onDrop,
     accept: { 
       'application/pdf': ['.pdf'],
+      'image/png': ['.png'],
+      'image/jpeg': ['.jpg', '.jpeg'],
       'application/msword': ['.doc'],
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
       'text/plain': ['.txt'],
@@ -44,6 +51,7 @@ export default function UploadPage() {
   });
 
   const saveUploadToHistory = (fileName: string, guideId: string) => {
+     if (!isClient) return;
     const storedHistory = localStorage.getItem("studyHistory");
     const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
     const newHistoryItem: HistoryItem = {
@@ -57,6 +65,7 @@ export default function UploadPage() {
   };
   
   const saveStudyGuide = (guide: StudyGuide): string => {
+      if (!isClient) return '';
       const guideId = `guide_${new Date().getTime()}`;
       const storedGuides = localStorage.getItem("studyGuides");
       const guides = storedGuides ? JSON.parse(storedGuides) : {};
@@ -111,7 +120,7 @@ export default function UploadPage() {
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
           <CardTitle>Upload Your Study Material</CardTitle>
-          <CardDescription>Upload a PDF, Word, or text document to generate a personalized study guide.</CardDescription>
+          <CardDescription>Upload a PDF, Word, image, or text document to generate a personalized study guide.</CardDescription>
         </CardHeader>
         <CardContent>
           <div {...getRootProps()}>
@@ -142,7 +151,7 @@ export default function UploadPage() {
                 <p className="mt-4 text-center text-muted-foreground">
                   {isDragActive ? 'Drop the file here...' : "Drag 'n' drop a document here, or click to select a file"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Supported formats: PDF, DOCX, DOC, TXT</p>
+                <p className="text-xs text-muted-foreground mt-1">Supported formats: PDF, DOCX, DOC, TXT, PNG, JPG</p>
               </div>
             )}
           </div>
