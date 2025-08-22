@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -73,7 +74,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
                <p className="text-center text-muted-foreground">You are not authenticated.</p>
-            </Content>
+            </CardContent>
             <CardFooter className="flex-col space-y-2">
                 <Button asChild className="w-full">
                     <Link href="/login">
