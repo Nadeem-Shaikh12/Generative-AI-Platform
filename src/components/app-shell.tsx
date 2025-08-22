@@ -28,9 +28,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         if (path.startsWith('/study/')) return "Study Guide";
         return pageTitles[path] || "Dashboard";
     }
-    
+
     if (!isClient) {
-        return null;
+        return (
+             <main className="flex-1">
+                {children}
+            </main>
+        );
     }
 
     return (
