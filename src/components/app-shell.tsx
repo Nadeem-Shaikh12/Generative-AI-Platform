@@ -7,7 +7,6 @@ import { Toaster } from "@/components/ui/toaster"
 import { LayoutDashboard, Upload, Book, ListTodo, Bot, ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
-import { useEffect, useState } from 'react';
 
 const pageTitles: { [key: string]: string } = {
     "/": "Dashboard",
@@ -19,23 +18,10 @@ const pageTitles: { [key: string]: string } = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
 
     const getTitle = (path: string) => {
         if (path.startsWith('/study/')) return "Study Guide";
         return pageTitles[path] || "Dashboard";
-    }
-
-    if (!isClient) {
-        return (
-             <main className="flex-1">
-                {children}
-            </main>
-        );
     }
 
     return (
