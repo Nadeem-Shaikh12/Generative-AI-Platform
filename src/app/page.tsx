@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles } from 'lucide-react';
+import { Search, LoaderCircle, Bot, BrainCircuit, BookOpen, User, Sparkles, RefreshCw } from 'lucide-react';
 import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
 import { generateQuiz, Quiz } from "@/ai/flows/quiz";
 import ReactMarkdown from "react-markdown";
@@ -178,6 +178,14 @@ export default function Home() {
     
     return '';
   };
+  
+  const handleRefresh = () => {
+    setMessages([]);
+    setQuiz(null);
+    setSelectedAnswers({});
+    setQuestionResults({});
+    setQuery("");
+  }
 
   const lastModelMessageContent = messages.slice().reverse().find(m => m.role === 'model')?.content;
 
@@ -188,6 +196,15 @@ export default function Home() {
     <main className="flex flex-col h-[calc(100vh-4rem)] w-full">
       <div className="flex-grow overflow-y-auto">
         <div className="w-full max-w-2xl mx-auto p-4 md:p-6">
+            
+            {displayState !== 'empty' && (
+                <div className="flex justify-end mb-4">
+                    <Button variant="ghost" size="icon" onClick={handleRefresh} aria-label="Refresh Dashboard">
+                        <RefreshCw className="h-5 w-5" />
+                    </Button>
+                </div>
+            )}
+
             {displayState === 'empty' && (
               <div className="flex h-[calc(100vh-12rem)] flex-col items-center justify-center text-center">
                 <BookOpen className="h-16 w-16 text-muted-foreground" />
@@ -207,7 +224,7 @@ export default function Home() {
                         </div>
                         <div className="flex-grow">
                           <p className="font-semibold text-sm mb-2">
-                            {message.role === 'model' ? 'StudyGenie' : 'You'}
+                            {message.role === 'model' ? 'StudyBot' : 'You'}
                           </p>
                           <div className="prose prose-sm max-w-none text-foreground">
                             <ReactMarkdown>{message.content}</ReactMarkdown>
