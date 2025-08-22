@@ -23,6 +23,11 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    if (!auth) {
+        setError("Firebase not initialized");
+        setLoading(false);
+        return;
+    }
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/'); // Redirect to dashboard on successful login

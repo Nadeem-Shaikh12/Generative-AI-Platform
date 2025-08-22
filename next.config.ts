@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+   webpack: (config, { isServer }) => {
+    // Exclude tesseract.js from server-side bundling
+    if (isServer) {
+      config.externals.push('tesseract.js');
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

@@ -1,7 +1,9 @@
+"use client";
+
 // Import the functions you need from the SDKs you need
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getAnalytics } from "firebase/analytics";
+import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
+import { getAuth, Auth } from "firebase/auth";
+import { getAnalytics, Analytics } from "firebase/analytics";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -14,13 +16,18 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
-// Initialize Analytics only in the browser
-let analytics;
-if (typeof window !== 'undefined') {
-  analytics = getAnalytics(app);
+// Initialize Firebase for client-side
+function getClientFirebase() {
+  if (typeof window === 'undefined') {
+    return { app: null, auth: null, analytics: null };
+  }
+
+  const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+  const auth = getAuth(app);
+  const analytics = getAnalytics(app);
+
+  return { app, auth, analytics };
 }
 
-export { app, auth, analytics };
+// Export the instances for client-side usage
+export const { app, auth, analytics } = getClientFirebase();

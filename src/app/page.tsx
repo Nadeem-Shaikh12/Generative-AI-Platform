@@ -146,17 +146,6 @@ export default function Home() {
   const displayState = messages.length > 0 || isLoading || isGeneratingQuiz || quiz ? 'chat' : 'empty';
 
   const MessageContent = ({ content }: { content: string }) => {
-    if (content.startsWith('pdf:')) {
-      const pdfUrl = content.substring(4);
-      return (
-        <Button asChild>
-          <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-            <FileText className="mr-2" />
-            View PDF
-          </a>
-        </Button>
-      );
-    }
     return <ReactMarkdown>{content}</ReactMarkdown>;
   };
 

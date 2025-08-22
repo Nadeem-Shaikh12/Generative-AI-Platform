@@ -23,6 +23,13 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    if (!auth) {
+        setError("Firebase not initialized");
+        setLoading(false);
+        return;
+    }
+
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       router.push('/'); // Redirect to dashboard on successful signup
