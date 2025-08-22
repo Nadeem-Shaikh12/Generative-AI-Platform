@@ -4,5 +4,4 @@
 import './flows/chat';
 import './flows/summarize';
 import './flows/tutor';
-import './flows/history-chat';
 import './flows/quiz';

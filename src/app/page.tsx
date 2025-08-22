@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { LoaderCircle, Send, Bot, User, BrainCircuit } from "lucide-react";
-import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
+import { chat } from "@/ai/flows/chat";
 import ReactMarkdown from "react-markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
@@ -17,25 +17,11 @@ type Message = {
   content: string;
 };
 
-type HistoryItem = {
-  type: 'question' | 'upload';
-  content: string;
-  timestamp: string;
-  id?: string;
-};
-
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-  const [documentContext, setDocumentContext] = useState("");
-
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     // Scroll to the bottom when messages change
@@ -46,35 +32,6 @@ export default function Home() {
       });
     }
   }, [messages]);
-
-   useEffect(() => {
-    if (isClient) {
-      const storedGuides = localStorage.getItem('studyGuides');
-      if (storedGuides) {
-          try {
-              const guides = JSON.parse(storedGuides);
-              // Create a combined context from all summaries
-              const allSummaries = Object.values(guides).map((guide: any) => guide.summary).join("\n\n---\n\n");
-              setDocumentContext(allSummaries);
-          } catch (e) {
-              console.error("Failed to parse study guides from local storage", e);
-          }
-      }
-    }
-  }, [isClient]);
-
-  const saveQuestionToHistory = (question: string) => {
-     if (!isClient) return;
-    const storedHistory = localStorage.getItem("studyHistory");
-    const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
-    const newHistoryItem: HistoryItem = {
-      type: 'question',
-      content: question,
-      timestamp: new Date().toISOString(),
-    };
-    const updatedHistory = [newHistoryItem, ...history];
-    localStorage.setItem("studyHistory", JSON.stringify(updatedHistory));
-  };
 
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -87,17 +44,8 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-        const chatInput: HistoryChatInput = {
-            history: messages,
-            prompt: input,
-            context: documentContext,
-        };
-        
-      const response = await historyChat(chatInput);
-      
+      const response = await chat(input);
       setMessages((prev) => [...prev, { role: "model", content: response }]);
-      saveQuestionToHistory(input);
-
     } catch (error) {
       console.error("Error fetching chat response:", error);
       setMessages((prev) => [
@@ -109,13 +57,6 @@ export default function Home() {
     }
   };
   
-  if (!isClient) {
-    return (
-        <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
-            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-        </main>
-    );
-  }
 
   return (
     <main className="flex-1 flex flex-col p-4 md:p-6 h-[calc(100vh_-_65px)]">
