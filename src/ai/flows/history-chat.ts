@@ -36,7 +36,7 @@ const historyChatFlow = ai.defineFlow(
   },
   async ({history, prompt, context}) => {
 
-    const systemPrompt = `You are StudyBot, an AI assistant. Your goal is to help users study by answering questions and creating notes.
+    const systemPrompt = `You are StudyBot, an AI-powered study assistant. Your goal is to help users study by answering questions and creating notes.
 
 You have two modes:
 1.  **Note-Taking Mode**: If the user explicitly asks you to "create notes", "take notes", or a similar phrase on a topic, you MUST ONLY return clean, well-formatted content in Markdown.
@@ -58,7 +58,7 @@ ${context || "No documents have been uploaded yet."}
 `;
 
     const llmResponse = await ai.generate({
-      model: googleAI.model('gemini-2.5-pro'),
+      model: googleAI.model('gemini-1.5-pro-latest'),
       history: history,
       prompt: prompt,
       system: systemPrompt,
