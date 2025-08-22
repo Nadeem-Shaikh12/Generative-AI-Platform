@@ -74,7 +74,7 @@ export default function RootLayout({
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild tooltip="Profile">
-                      <Link href="/login">
+                      <Link href="/profile">
                         <User />
                         <span>Profile</span>
                       </Link>
