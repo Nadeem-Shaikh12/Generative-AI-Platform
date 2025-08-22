@@ -19,17 +19,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-   webpack: (
-    config,
-    { buildId, dev, isServer, defaultLoaders, nextRuntime, webpack }
-  ) => {
-    if (isServer) {
-      config.externals.push('tesseract.js/src/worker-script/index.js');
-      config.externals.push('handlebars');
-    }
-    
-    return config
-  },
 };
 
 export default nextConfig;
