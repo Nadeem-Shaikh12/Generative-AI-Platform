@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { authInstance as auth } from '@/lib/firebase';
 import { LoaderCircle } from 'lucide-react';
 
 const publicPaths = ['/login', '/signup'];

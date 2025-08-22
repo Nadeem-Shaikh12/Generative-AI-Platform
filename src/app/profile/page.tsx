@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/firebase";
+import { authInstance as auth } from "@/lib/firebase";
 import { onAuthStateChanged, signOut, User as FirebaseUser } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, LogOut, LogIn, UserPlus } from "lucide-react";
@@ -73,7 +73,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
                <p className="text-center text-muted-foreground">You are not authenticated.</p>
-            </CardContent>
+            </Content>
             <CardFooter className="flex-col space-y-2">
                 <Button asChild className="w-full">
                     <Link href="/login">
