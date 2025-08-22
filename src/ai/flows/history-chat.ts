@@ -10,6 +10,7 @@
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
+import { generatePdf } from './pdf';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -35,6 +36,17 @@ const historyChatFlow = ai.defineFlow(
     outputSchema: z.string(),
   },
   async ({history, prompt, context}) => {
+
+    // Check if the user wants to convert to PDF
+    if (prompt.toLowerCase().includes('convert to pdf') || prompt.toLowerCase().includes('create pdf')) {
+      const lastModelMessage = history.slice().reverse().find(m => m.role === 'model');
+      if (lastModelMessage) {
+        const pdfDataUri = await generatePdf(lastModelMessage.content);
+        return `pdf:${pdfDataUri}`; // Prefix to identify PDF response
+      } else {
+        return "There's nothing to convert to a PDF yet. Please ask for notes first.";
+      }
+    }
 
     const systemPrompt = `You are StudyBot, an AI-powered study assistant. Your goal is to help users study by answering questions and creating notes.
 
