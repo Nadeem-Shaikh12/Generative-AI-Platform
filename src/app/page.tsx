@@ -102,7 +102,6 @@ export default function Home() {
     if (!lastModelMessage || !lastUserMessage) return;
 
     setIsGeneratingQuiz(true);
-    setMessages([]);
     setQuiz(null);
     setSelectedAnswers({});
     setQuestionResults({});
@@ -127,7 +126,6 @@ export default function Home() {
     if (!query) return;
 
     setIsGeneratingQuiz(true);
-    setMessages([]);
     setQuiz(null);
     setSelectedAnswers({});
     setQuestionResults({});
