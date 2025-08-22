@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { authInstance as auth } from "@/lib/firebase";
+import { authInstance } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
@@ -24,13 +24,13 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    if (!auth) {
+    if (!authInstance) {
         setError("Firebase is not available. Please try again in a moment.");
         setLoading(false);
         return;
     }
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(authInstance, email, password);
       router.push('/'); // Redirect to dashboard on successful login
     } catch (error: any) {
       setError(error.message);

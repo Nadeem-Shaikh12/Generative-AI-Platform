@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { authInstance as auth } from "@/lib/firebase";
+import { authInstance } from "@/lib/firebase";
 import { onAuthStateChanged, signOut, User as FirebaseUser } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, LogOut, LogIn, UserPlus } from "lucide-react";
@@ -16,11 +16,11 @@ export default function ProfilePage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!auth) {
+    if (!authInstance) {
         setLoading(false);
         return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(authInstance, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
     });
@@ -28,9 +28,9 @@ export default function ProfilePage() {
   }, []);
 
   const handleSignOut = async () => {
-    if (!auth) return;
+    if (!authInstance) return;
     try {
-      await signOut(auth);
+      await signOut(authInstance);
       router.push('/login'); // Redirect to login after sign out
     } catch (error) {
       console.error("Error signing out: ", error);
