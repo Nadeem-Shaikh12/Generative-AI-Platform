@@ -11,7 +11,6 @@
 import {ai} from '@/ai/genkit';
 import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
-import { extractText } from './ocr';
 
 // Input Schema
 const SummarizePdfInputSchema = z.object({
@@ -62,53 +61,46 @@ export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 // 1. Summary Generation Prompt
 const summaryPrompt = ai.definePrompt({
     name: 'summaryPrompt',
-    input: {schema: z.string()},
+    input: {schema: z.object({ fileDataUri: z.string() })},
     output: {schema: z.string()},
-    prompt: `Analyze the provided document text and create a comprehensive summary of the key concepts, main points, and important information.
+    prompt: `First, extract all text from the provided document image. Then, analyze the extracted text and create a comprehensive summary of the key concepts, main points, and important information.
 
-Document Text:
-{{{prompt}}}`
+Document Image:
+{{media url=fileDataUri}}`
 });
 
 
 // 2. Quiz Generation Prompt
 const quizGenerationPrompt = ai.definePrompt({
     name: 'quizGenerationPrompt',
-    input: {schema: z.string()},
+    input: {schema: z.object({ fileDataUri: z.string() })},
     output: {schema: QuizSchema},
-    prompt: `You are an expert educator. Based ONLY on the provided document text, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
+    prompt: `You are an expert educator. First, extract all text from the provided document image. Then, based ONLY on the extracted text, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
 
-Document Text:
-{{{prompt}}}`
+Document Image:
+{{media url=fileDataUri}}`
 });
 
 
 // 3. Mind Map Generation Prompt
 const mindMapPrompt = ai.definePrompt({
     name: 'mindMapPrompt',
-    input: {schema: z.string()},
+    input: {schema: z.object({ fileDataUri: z.string() })},
     output: {schema: MindMapNodeSchema},
-    prompt: `Based ONLY on the provided document text, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+    prompt: `First, extract all text from the provided document image. Then, based ONLY on the extracted text, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
 
-Document Text:
-{{{prompt}}}`
+Document Image:
+{{media url=fileDataUri}}`
 });
 
 
 // Main exported function that runs the prompts in parallel
 export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide> {
 
-  // First, extract text from the document
-  const documentText = await extractText(input.fileDataUri);
-
-  if (!documentText) {
-    throw new Error("Could not extract text from the document. The document might be empty or unreadable.");
-  }
-
   const [summaryResult, quizResult, mindMapResult] = await Promise.all([
-    summaryPrompt(documentText),
-    quizGenerationPrompt(documentText),
-    mindMapPrompt(documentText)
+    summaryPrompt({fileDataUri: input.fileDataUri}),
+    quizGenerationPrompt({fileDataUri: input.fileDataUri}),
+    mindMapPrompt({fileDataUri: input.fileDataUri})
   ]);
 
   const summary = summaryResult.output;
@@ -127,4 +119,3 @@ export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide
     mindMap,
   };
 }
-
