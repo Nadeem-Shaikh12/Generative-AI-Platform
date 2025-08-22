@@ -27,12 +27,14 @@ const ocrFlow = ai.defineFlow(
   async (fileDataUri) => {
     console.log("Starting OCR process...");
     
+    // Tesseract.js can accept a Buffer or a path. We can get a buffer from the data URI.
+    const buffer = Buffer.from(fileDataUri.split(',')[1], 'base64');
     const worker = await createWorker();
     
     try {
-        // Tesseract.js can accept a Buffer or a path. We can get a buffer from the data URI.
-        const buffer = Buffer.from(fileDataUri.split(',')[1], 'base64');
-        
+        await worker.load();
+        await worker.loadLanguage('eng');
+        await worker.initialize('eng');
         const { data: { text } } = await worker.recognize(buffer);
         console.log("OCR process completed successfully.");
         return text;
