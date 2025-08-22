@@ -219,14 +219,15 @@ export default function StudyPage({ params }: { params: { id: string } }) {
   const [studyGuide, setStudyGuide] = useState<StudyGuide | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { id } = params;
 
   useEffect(() => {
-    if (params.id) {
+    if (id) {
         const storedGuides = localStorage.getItem('studyGuides');
         if (storedGuides) {
             try {
                 const guides = JSON.parse(storedGuides);
-                const guide = guides[params.id];
+                const guide = guides[id];
                 if (guide) {
                     setStudyGuide(guide);
                 } else {
@@ -241,7 +242,7 @@ export default function StudyPage({ params }: { params: { id: string } }) {
         }
     }
     setLoading(false);
-  }, [params.id]);
+  }, [id]);
 
   if (loading) {
     return (
