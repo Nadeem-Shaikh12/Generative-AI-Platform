@@ -13,25 +13,24 @@ const firebaseConfig = {
     measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
-let app: FirebaseApp | null = null;
+// Initialize Firebase
+let app: FirebaseApp;
+if (getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApp();
+}
+
 let auth: Auth | null = null;
 let analytics: Analytics | null = null;
 
 if (typeof window !== 'undefined') {
-    if (getApps().length === 0) {
-        app = initializeApp(firebaseConfig);
-    } else {
-        app = getApp();
-    }
-    
-    if (app) {
-        auth = getAuth(app);
-        if (firebaseConfig.measurementId) {
-            try {
-                analytics = getAnalytics(app);
-            } catch (e) {
-                console.error("Failed to initialize Firebase Analytics", e);
-            }
+    auth = getAuth(app);
+    if (firebaseConfig.measurementId) {
+        try {
+            analytics = getAnalytics(app);
+        } catch (e) {
+            console.error("Failed to initialize Firebase Analytics", e);
         }
     }
 }

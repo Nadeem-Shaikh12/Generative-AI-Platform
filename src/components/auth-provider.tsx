@@ -16,11 +16,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // authInstance might be null on first render if not initialized yet client-side.
     if (!authInstance) {
-        // We can't check auth state yet, so we'll wait.
-        // The effect will re-run once authInstance is available.
-        setLoading(true); 
+        setLoading(false);
         return;
     }
     const unsubscribe = onAuthStateChanged(authInstance, (user) => {
