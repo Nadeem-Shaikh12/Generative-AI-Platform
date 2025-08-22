@@ -162,18 +162,20 @@ export default function UploadPage() {
             </div>
            )}
         </CardContent>
-        <CardFooter>
-          <Button onClick={handleGenerate} disabled={!file || isLoading || !isClient} className="w-full">
-            {isLoading ? (
-              <>
-                <LoaderCircle className="animate-spin mr-2" />
-                Generating...
-              </>
-            ) : (
-              "Generate Study Guide"
-            )}
-          </Button>
-        </CardFooter>
+        {isClient && (
+            <CardFooter>
+            <Button onClick={handleGenerate} disabled={!file || isLoading} className="w-full">
+                {isLoading ? (
+                <>
+                    <LoaderCircle className="animate-spin mr-2" />
+                    Generating...
+                </>
+                ) : (
+                "Generate Study Guide"
+                )}
+            </Button>
+            </CardFooter>
+        )}
       </Card>
     </main>
   );
