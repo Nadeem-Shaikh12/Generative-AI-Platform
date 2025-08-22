@@ -103,7 +103,6 @@ export default function Home() {
 
     setIsGeneratingQuiz(true);
     setQuiz(null);
-    setMessages([]);
     setSelectedAnswers({});
     setQuestionResults({});
 
@@ -128,7 +127,6 @@ export default function Home() {
 
     setIsGeneratingQuiz(true);
     setQuiz(null);
-    setMessages([]);
     setSelectedAnswers({});
     setQuestionResults({});
     const topic = query;
@@ -250,7 +248,7 @@ export default function Home() {
               </div>
             )}
                 
-            {isGeneratingQuiz && (
+            {isGeneratingQuiz && !quiz && (
                 <div className="flex items-center justify-center pt-10">
                     <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
                      <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
