@@ -4,13 +4,12 @@
 import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarTrigger} from '@/components/ui/sidebar';
 import { Toaster } from "@/components/ui/toaster"
-import { LayoutDashboard, Upload, Book, ListTodo, Bot, BrainCircuit } from 'lucide-react';
+import { LayoutDashboard, Upload, Book, ListTodo, Bot } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 
 const pageTitles: { [key: string]: string } = {
     "/": "Dashboard",
-    "/chat": "Generative Quizzes",
     "/upload": "Upload",
     "/data": "History",
     "/todo": "Todo List",
@@ -21,6 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     const getTitle = (path: string) => {
         if (path.startsWith('/study/')) return "Study Guide";
+        if (path.startsWith('/chat')) return "Generative Quizzes";
         return pageTitles[path] || "Dashboard";
     }
 
@@ -40,14 +40,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Link href="/">
                           <LayoutDashboard />
                           <span>Dashboard</span>
-                        </Link>
-                      </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Quizzes" isActive={pathname === '/chat'}>
-                        <Link href="/chat">
-                          <BrainCircuit />
-                          <span>Quizzes</span>
                         </Link>
                       </SidebarMenuButton>
                   </SidebarMenuItem>
