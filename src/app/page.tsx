@@ -1,165 +1,196 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LoaderCircle } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { LoaderCircle, Send, Bot, User, BrainCircuit } from "lucide-react";
+import { historyChat, HistoryChatInput } from "@/ai/flows/history-chat";
+import ReactMarkdown from "react-markdown";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { generateQuiz, type Quiz } from "@/ai/flows/quiz";
+import Link from 'next/link';
 
-type QuestionResult = 'unanswered' | 'correct' | 'incorrect';
+type Message = {
+  role: 'user' | 'model';
+  content: string;
+};
 
-function QuizComponent({ quiz, topic }: { quiz: Quiz, topic: string }) {
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [questionResults, setQuestionResults] = useState<Record<number, QuestionResult>>({});
-
-   useEffect(() => {
-    const initialResults: Record<number, QuestionResult> = {};
-    quiz.questions.forEach((_, index) => {
-      initialResults[index] = 'unanswered';
-    });
-    setQuestionResults(initialResults);
-  }, [quiz]);
-
-  const handleAnswerChange = (questionIndex: number, optionIndex: number) => {
-    setSelectedAnswers(prev => ({
-      ...prev,
-      [questionIndex]: optionIndex,
-    }));
-  };
-  
-  const checkAnswer = (questionIndex: number) => {
-    if (selectedAnswers[questionIndex] === undefined || !quiz) return;
-
-    const isCorrect = selectedAnswers[questionIndex] === quiz.questions[questionIndex].correctAnswerIndex;
-    setQuestionResults(prev => ({
-      ...prev,
-      [questionIndex]: isCorrect ? 'correct' : 'incorrect',
-    }));
-  };
-
-  const getOptionClassName = (questionIndex: number, optionIndex: number) => {
-    const result = questionResults[questionIndex];
-    if (result === 'unanswered') return '';
-
-    const isCorrectAnswer = optionIndex === quiz.questions[questionIndex].correctAnswerIndex;
-    const isSelectedAnswer = optionIndex === selectedAnswers[questionIndex];
-
-    if (isCorrectAnswer) return 'text-green-600 font-bold';
-    if (isSelectedAnswer && result === 'incorrect') return 'text-red-600 line-through';
-    
-    return '';
-  };
-
-
-  return (
-     <Card className="mt-6">
-        <CardHeader>
-            <CardTitle>Quiz on: {topic}</CardTitle>
-            <CardDescription>Test your knowledge on the topic you provided.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {quiz.questions.map((q, index) => (
-            <div key={index} className="p-4 border rounded-lg bg-secondary/50">
-              <p className="font-semibold mb-4">{index + 1}. {q.question}</p>
-              <RadioGroup 
-                value={selectedAnswers[index]?.toString()} 
-                onValueChange={(value) => handleAnswerChange(index, parseInt(value))}
-                disabled={questionResults[index] !== 'unanswered'}
-              >
-                <div className="space-y-2">
-                  {q.options.map((option, i) => (
-                    <div key={i} className="flex items-center space-x-2">
-                       <RadioGroupItem value={i.toString()} id={`q${index}-o${i}`} />
-                       <Label htmlFor={`q${index}-o${i}`} className={cn("cursor-pointer", getOptionClassName(index, i))}>
-                        {option}
-                        {questionResults[index] !== 'unanswered' && i === q.correctAnswerIndex && <span className="font-bold ml-2">(Correct Answer)</span>}
-                       </Label>
-                    </div>
-                  ))}
-                </div>
-              </RadioGroup>
-              <div className="mt-4">
-                <Button onClick={() => checkAnswer(index)} disabled={selectedAnswers[index] === undefined || questionResults[index] !== 'unanswered'}>
-                    Check Answer
-                </Button>
-                {questionResults[index] === 'correct' && <p className="mt-2 text-sm text-green-600 font-bold">Correct!</p>}
-                {questionResults[index] === 'incorrect' && <p className="mt-2 text-sm text-red-600 font-bold">Incorrect.</p>}
-              </div>
-            </div>
-          ))}
-        </CardContent>
-     </Card>
-  )
-}
+type HistoryItem = {
+  type: 'question' | 'upload';
+  content: string;
+  timestamp: string;
+  id?: string;
+};
 
 export default function Home() {
-  const [topic, setTopic] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [documentContext, setDocumentContext] = useState("");
 
-  const handleGenerateQuiz = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!topic.trim() || loading) return;
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-    setLoading(true);
-    setQuiz(null);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-    try {
-      const response = await generateQuiz(topic);
-      setQuiz(response);
-    } catch (error) {
-      console.error("Error generating quiz:", error);
-      // You could add a toast notification here to show an error
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    // Scroll to the bottom when messages change
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
+  }, [messages]);
+
+   useEffect(() => {
+    if (isClient) {
+      const storedGuides = localStorage.getItem('studyGuides');
+      if (storedGuides) {
+          try {
+              const guides = JSON.parse(storedGuides);
+              // Create a combined context from all summaries
+              const allSummaries = Object.values(guides).map((guide: any) => guide.summary).join("\n\n---\n\n");
+              setDocumentContext(allSummaries);
+          } catch (e) {
+              console.error("Failed to parse study guides from local storage", e);
+          }
+      }
+    }
+  }, [isClient]);
+
+  const saveQuestionToHistory = (question: string) => {
+     if (!isClient) return;
+    const storedHistory = localStorage.getItem("studyHistory");
+    const history: HistoryItem[] = storedHistory ? JSON.parse(storedHistory) : [];
+    const newHistoryItem: HistoryItem = {
+      type: 'question',
+      content: question,
+      timestamp: new Date().toISOString(),
+    };
+    const updatedHistory = [newHistoryItem, ...history];
+    localStorage.setItem("studyHistory", JSON.stringify(updatedHistory));
   };
 
-  return (
-    <main className="flex-1 p-4 md:p-6 flex flex-col items-center">
-      <div className="w-full max-w-2xl">
-         <Card>
-            <CardHeader>
-                <CardTitle>Generate a Quiz</CardTitle>
-                <CardDescription>Enter a topic or question below, and StudyAI will create a 10-question multiple-choice quiz based on it.</CardDescription>
-            </CardHeader>
-            <form onSubmit={handleGenerateQuiz}>
-                <CardContent>
-                    <Input
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    placeholder="e.g., What are the main causes of the American Revolution?"
-                    disabled={loading}
-                    />
-                </CardContent>
-                <CardFooter>
-                    <Button type="submit" disabled={loading || !topic.trim()} className="w-full">
-                        {loading ? (
-                        <>
-                            <LoaderCircle className="animate-spin mr-2" />
-                            Generating Quiz...
-                        </>
-                        ) : (
-                        "Generate Quiz"
-                        )}
-                    </Button>
-                </CardFooter>
-            </form>
-         </Card>
-        
-        {loading && !quiz && (
-             <div className="flex items-center justify-center py-12">
-                <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-             </div>
-        )}
 
-        {quiz && <QuizComponent quiz={quiz} topic={topic} />}
-      </div>
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+
+    const newUserMessage: Message = { role: "user", content: input };
+    setMessages((prev) => [...prev, newUserMessage]);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+        const chatInput: HistoryChatInput = {
+            history: messages,
+            prompt: input,
+            context: documentContext,
+        };
+        
+      const response = await historyChat(chatInput);
+      
+      setMessages((prev) => [...prev, { role: "model", content: response }]);
+      saveQuestionToHistory(input);
+
+    } catch (error) {
+      console.error("Error fetching chat response:", error);
+      setMessages((prev) => [
+        ...prev,
+        { role: "model", content: "Sorry, I encountered an error. Please try again." },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  if (!isClient) {
+    return (
+        <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
+            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+        </main>
+    );
+  }
+
+  return (
+    <main className="flex-1 flex flex-col p-4 md:p-6 h-[calc(100vh_-_65px)]">
+         <div className="flex justify-end mb-4">
+            <Button asChild>
+                <Link href="/chat">
+                    <BrainCircuit className="mr-2" />
+                    Generate Quiz
+                </Link>
+            </Button>
+        </div>
+      <Card className="flex-grow flex flex-col">
+        <CardContent className="flex-grow p-4 flex flex-col">
+          <ScrollArea className="flex-grow mb-4 pr-4" ref={scrollAreaRef}>
+            <div className="space-y-4">
+              {messages.length === 0 ? (
+                <div className="text-center text-muted-foreground pt-10">
+                    <Bot className="h-12 w-12 mx-auto mb-2" />
+                    <h2 className="text-lg font-semibold">Welcome to StudyAI</h2>
+                    <p>Ask me anything, or create notes from your documents.</p>
+                </div>
+              ) : (
+                messages.map((message, index) => (
+                  <div
+                    key={index}
+                    className={cn(
+                      "flex items-start gap-3",
+                      message.role === "user" ? "justify-end" : ""
+                    )}
+                  >
+                    {message.role === "model" && <Bot className="h-6 w-6 text-primary flex-shrink-0" />}
+                    <div
+                      className={cn(
+                        "p-3 rounded-lg max-w-[85%]",
+                        message.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted"
+                      )}
+                    >
+                      <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
+                     {message.role === "user" && <User className="h-6 w-6 text-primary flex-shrink-0" />}
+                  </div>
+                ))
+              )}
+                {isLoading && (
+                     <div className="flex items-start gap-3">
+                        <Bot className="h-6 w-6 text-primary flex-shrink-0" />
+                        <div className="p-3 rounded-lg bg-muted">
+                            <LoaderCircle className="h-5 w-5 animate-spin" />
+                        </div>
+                    </div>
+                )}
+            </div>
+          </ScrollArea>
+          <form onSubmit={handleSubmit} className="flex items-center gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask a question or ask me to create notes..."
+              disabled={isLoading}
+              className="flex-grow"
+            />
+            <Button type="submit" disabled={isLoading || !input.trim()}>
+              {isLoading ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                <Send />
+              )}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </main>
   );
 }
