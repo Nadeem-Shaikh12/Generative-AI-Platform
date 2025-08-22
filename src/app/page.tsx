@@ -1,36 +1,62 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { useState, useEffect, useRef } from "react";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Book, ListTodo, Upload, HelpCircle, LoaderCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowRight, Book, ListTodo, Upload, Send, LoaderCircle, User, Bot } from "lucide-react";
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { chat } from "@/ai/flows/chat";
+import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
 
-type HistoryItem = {
-  type: 'question' | 'upload';
-  content: string;
-  timestamp: string;
-  id?: string;
+type Message = {
+    role: 'user' | 'model';
+    content: string;
 };
 
 export default function Home() {
-  const [recentHistory, setRecentHistory] = useState<HistoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState("Student");
+  const [prompt, setPrompt] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Simulate fetching user name and history
+    // Simulate fetching user name
     setUsername("Student"); 
-
-    const storedHistory = localStorage.getItem("studyHistory");
-    if (storedHistory) {
-      const fullHistory = JSON.parse(storedHistory);
-      setRecentHistory(fullHistory.slice(0, 5)); // Get latest 5 items
-    }
-    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+        scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages]);
+
+
+  const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!prompt.trim() || loading) return;
+
+    const newUserMessage: Message = { role: 'user', content: prompt };
+    setMessages(prev => [...prev, newUserMessage]);
+    setPrompt("");
+    setLoading(true);
+
+    try {
+      const response = await chat(prompt);
+      const newAiMessage: Message = { role: 'model', content: response };
+      setMessages(prev => [...prev, newAiMessage]);
+    } catch (error) {
+      console.error("Error fetching AI response:", error);
+      const errorMessage: Message = { role: 'model', content: "Sorry, something went wrong. Please try again." };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const QuickActionCard = ({ title, description, href, icon: Icon }: { title: string, description: string, href: string, icon: React.ElementType }) => (
     <Link href={href} className="block hover:shadow-lg transition-shadow duration-300 rounded-lg">
@@ -79,42 +105,41 @@ export default function Home() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Here's a look at what you've been up to recently.</CardDescription>
+            <CardTitle>Chat with StudyAI</CardTitle>
+            <CardDescription>Ask a quick question to get started.</CardDescription>
           </CardHeader>
           <CardContent>
-            {loading ? (
-                <div className="flex items-center justify-center py-8">
-                    <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            ) : recentHistory.length > 0 ? (
-              <ul className="space-y-4">
-                {recentHistory.map((item, index) => (
-                  <li key={index} className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      {item.type === 'upload' ? <Upload className="h-5 w-5 text-primary" /> : <HelpCircle className="h-5 w-5 text-accent" />}
-                      <div>
-                        <p className="font-medium">{item.type === 'upload' ? 'Uploaded:' : 'Asked:'}</p>
-                        <p className="text-muted-foreground truncate max-w-xs">{item.content}</p>
-                      </div>
+             <div className="flex flex-col h-[40vh]">
+                <ScrollArea className="flex-grow p-4 border rounded-md" ref={scrollAreaRef}>
+                    <div className="space-y-4">
+                    {messages.map((message, index) => (
+                        <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                        {message.role === 'model' && <Bot className="h-6 w-6 text-primary flex-shrink-0" />}
+                        <div className={cn("p-3 rounded-lg max-w-[80%]", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                            <ReactMarkdown className="prose prose-sm max-w-none">{message.content}</ReactMarkdown>
+                        </div>
+                        {message.role === 'user' && <User className="h-6 w-6 text-primary flex-shrink-0" />}
+                        </div>
+                    ))}
+                    {messages.length === 0 && (
+                        <div className="text-center text-muted-foreground pt-10">
+                            <p>Ask anything to start the conversation.</p>
+                        </div>
+                    )}
                     </div>
-                    <div className="text-right">
-                       <p className="text-sm text-muted-foreground">{format(new Date(item.timestamp), "MMM dd, yyyy")}</p>
-                       {item.type === 'upload' && item.id && (
-                           <Button asChild variant="link" size="sm" className="p-0 h-auto">
-                             <Link href={`/study/${item.id}`}>View Guide <ArrowRight className="h-4 w-4 ml-1" /></Link>
-                           </Button>
-                       )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="text-center text-muted-foreground py-8">
-                <p>No recent activity found.</p>
-                <p className="text-sm">Upload a document or ask a question to get started!</p>
-              </div>
-            )}
+                </ScrollArea>
+                <form onSubmit={handleSendMessage} className="mt-4 flex items-center gap-2">
+                    <Input
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    placeholder="Ask a question..."
+                    disabled={loading}
+                    />
+                    <Button type="submit" disabled={loading || !prompt.trim()}>
+                    {loading ? <LoaderCircle className="animate-spin" /> : <Send />}
+                    </Button>
+                </form>
+            </div>
           </CardContent>
         </Card>
 
