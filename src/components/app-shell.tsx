@@ -6,6 +6,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, S
 import { Toaster } from "@/components/ui/toaster"
 import { LayoutDashboard, Upload, Book, User, ListTodo } from 'lucide-react';
 import Link from 'next/link';
+import { ThemeToggle } from './theme-toggle';
 
 const publicPaths = ['/login', '/signup'];
 
@@ -80,8 +81,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Sidebar>
             <SidebarInset>
                <header className="flex items-center justify-between p-4 border-b">
-                  <SidebarTrigger />
-                  <h2 className="text-lg font-semibold">Dashboard</h2>
+                  <div className="flex items-center gap-2">
+                    <SidebarTrigger />
+                    <h2 className="text-lg font-semibold">Dashboard</h2>
+                  </div>
+                  <ThemeToggle />
                </header>
               {children}
               <Toaster />
