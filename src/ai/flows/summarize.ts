@@ -17,7 +17,7 @@ const SummarizePdfInputSchema = z.object({
   fileDataUri: z
     .string()
     .describe(
-      "A document file (PDF, DOCX, TXT), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A document file (PDF, DOCX, TXT), as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'"
     ),
   fileName: z.string().describe("The name of the file."),
 });
@@ -90,7 +90,6 @@ const summaryPrompt = ai.definePrompt({
     name: 'summaryPrompt',
     input: {schema: DocumentContextSchema},
     output: {schema: z.string()},
-    model: googleAI.model('gemini-1.5-flash'),
     prompt: `Analyze the provided document and create a comprehensive summary of the key concepts, main points, and important information.
 
 Document:
@@ -116,7 +115,6 @@ const quizPrompt = ai.definePrompt({
     name: 'quizPrompt',
     input: {schema: DocumentContextSchema},
     output: {schema: QuizSchema},
-    model: googleAI.model('gemini-1.5-flash'),
     prompt: `You are an expert educator. Based ONLY on the provided document, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
 
 Document:
@@ -141,7 +139,6 @@ const mindMapPrompt = ai.definePrompt({
     name: 'mindMapPrompt',
     input: {schema: DocumentContextSchema},
     output: {schema: MindMapNodeSchema},
-    model: googleAI.model('gemini-1.5-flash'),
     prompt: `Based ONLY on the provided document, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
 
 Document:

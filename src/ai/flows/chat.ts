@@ -21,7 +21,6 @@ const chatFlow = ai.defineFlow(
   },
   async (prompt) => {
     const llmResponse = await ai.generate({
-      model: googleAI.model('gemini-2.5-pro'),
       prompt: prompt,
       system: `Assume the current date is Thursday, August 22, 2025.`,
     });
