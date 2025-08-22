@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 
 const pageTitles: { [key: string]: string } = {
-    "/": "Generative Quizzes",
+    "/": "Dashboard",
     "/upload": "Upload",
     "/data": "History",
     "/todo": "Todo List",
@@ -35,10 +35,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </SidebarHeader>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Quizzes" isActive={pathname === '/'}>
+                      <SidebarMenuButton asChild tooltip="Dashboard" isActive={pathname === '/'}>
                         <Link href="/">
                           <LayoutDashboard />
-                          <span>Quizzes</span>
+                          <span>Dashboard</span>
                         </Link>
                       </SidebarMenuButton>
                   </SidebarMenuItem>
