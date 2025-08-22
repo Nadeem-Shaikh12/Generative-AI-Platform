@@ -189,7 +189,7 @@ export default function Home() {
 
   const lastModelMessageContent = messages.slice().reverse().find(m => m.role === 'model')?.content;
 
-  const displayState = quiz ? 'quiz' : (messages.length > 0 || isLoading ? 'chat' : 'empty');
+  const displayState = messages.length > 0 || isLoading || isGeneratingQuiz || quiz ? 'chat' : 'empty';
 
 
   return (
@@ -245,7 +245,7 @@ export default function Home() {
                   </Card>
                 )}
 
-                {!isLoading && lastModelMessageContent && (
+                {!isLoading && lastModelMessageContent && !quiz && (
                   <div className="flex justify-end">
                     <Button onClick={handleGenerateQuizFromContext} disabled={isGeneratingQuiz || !lastModelMessageContent}>
                       {isGeneratingQuiz ? (
@@ -265,14 +265,14 @@ export default function Home() {
               </div>
             )}
                 
-            {isGeneratingQuiz && !quiz && (
+            {(isGeneratingQuiz && !quiz) && (
                 <div className="flex items-center justify-center pt-10">
                     <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
                      <p className="ml-4 text-muted-foreground">Generating your quiz...</p>
                 </div>
             )}
 
-            {displayState === 'quiz' && quiz && (
+            {quiz && (
               <Card className="mt-6">
                 <CardHeader>
                   <CardTitle>Quiz Time!</CardTitle>
