@@ -59,12 +59,43 @@ const StudyGuideSchema = z.object({
 });
 export type StudyGuide = z.infer<typeof StudyGuideSchema>;
 
-// Schema for document context for sub-flows
-const DocumentContextSchema = z.object({
-    documentText: z.string().describe("The text content of the document.")
+// 1. Summary Generation Prompt
+const summaryPrompt = ai.definePrompt({
+    name: 'summaryPrompt',
+    input: {schema: z.string()},
+    output: {schema: z.string()},
+    prompt: `Analyze the provided document text and create a comprehensive summary of the key concepts, main points, and important information.
+
+Document Text:
+{{{prompt}}}`
 });
 
-// Main exported function that runs the flows in parallel
+
+// 2. Quiz Generation Prompt
+const quizGenerationPrompt = ai.definePrompt({
+    name: 'quizGenerationPrompt',
+    input: {schema: z.string()},
+    output: {schema: QuizSchema},
+    prompt: `You are an expert educator. Based ONLY on the provided document text, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
+
+Document Text:
+{{{prompt}}}`
+});
+
+
+// 3. Mind Map Generation Prompt
+const mindMapPrompt = ai.definePrompt({
+    name: 'mindMapPrompt',
+    input: {schema: z.string()},
+    output: {schema: MindMapNodeSchema},
+    prompt: `Based ONLY on the provided document text, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
+
+Document Text:
+{{{prompt}}}`
+});
+
+
+// Main exported function that runs the prompts in parallel
 export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide> {
 
   // First, extract text from the document
@@ -74,11 +105,16 @@ export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide
     throw new Error("Could not extract text from the document. The document might be empty or unreadable.");
   }
 
-  const [summary, quiz, mindMap] = await Promise.all([
-    summaryFlow({ documentText }),
-    quizFlow({ documentText }),
-    mindMapFlow({ documentText })
+  const [summaryResult, quizResult, mindMapResult] = await Promise.all([
+    summaryPrompt(documentText),
+    quizGenerationPrompt(documentText),
+    mindMapPrompt(documentText)
   ]);
+
+  const summary = summaryResult.output;
+  const quiz = quizResult.output;
+  const mindMap = mindMapResult.output;
+
 
   if (!summary || !quiz || !mindMap) {
     throw new Error("Failed to generate one or more parts of the study guide.");
@@ -92,76 +128,3 @@ export async function summarizePdf(input: SummarizePdfInput): Promise<StudyGuide
   };
 }
 
-
-// 1. Summary Generation Flow
-const summaryPrompt = ai.definePrompt({
-    name: 'summaryPrompt',
-    input: {schema: DocumentContextSchema},
-    output: {schema: z.string()},
-    prompt: `Analyze the provided document text and create a comprehensive summary of the key concepts, main points, and important information.
-
-Document Text:
-{{{documentText}}}`
-});
-
-const summaryFlow = ai.defineFlow(
-  {
-    name: 'summaryFlow',
-    inputSchema: DocumentContextSchema,
-    outputSchema: z.string(),
-  },
-  async (input) => {
-    const {output} = await summaryPrompt(input);
-    if (!output) throw new Error("Summary generation failed.");
-    return output;
-  }
-);
-
-
-// 2. Quiz Generation Flow
-const quizGenerationPrompt = ai.definePrompt({
-    name: 'quizGenerationPrompt',
-    input: {schema: DocumentContextSchema},
-    output: {schema: QuizSchema},
-    prompt: `You are an expert educator. Based ONLY on the provided document text, generate a 10-question multiple-choice quiz. Each question must have exactly 4 options.
-
-Document Text:
-{{{documentText}}}`
-});
-
-const quizFlow = ai.defineFlow(
-  {
-    name: 'quizFlow',
-    inputSchema: DocumentContextSchema,
-    outputSchema: QuizSchema,
-  },
-  async (input) => {
-    const {output} = await quizGenerationPrompt(input);
-    if (!output) throw new Error("Quiz generation failed.");
-    return output;
-  }
-);
-
-// 3. Mind Map Generation Flow
-const mindMapPrompt = ai.definePrompt({
-    name: 'mindMapPrompt',
-    input: {schema: DocumentContextSchema},
-    output: {schema: MindMapNodeSchema},
-    prompt: `Based ONLY on the provided document text, generate a hierarchical mind map. Identify the central theme of the document as the root node. Then, extract the main topics and sub-topics to build out the branches. The mind map must accurately represent the structure and key concepts present in the text. The output should be a nested JSON object with a 'title' for the central idea and a 'children' array for its sub-topics. Each sub-topic can also have its own 'children'.
-
-Document Text:
-{{{documentText}}}`
-});
-
-const mindMapFlow = ai.defineFlow(
-  {
-    name: 'mindMapFlow',
-    inputSchema: DocumentContextSchema,
-    outputSchema: MindMapNodeSchema,
-  },
-  async (input) => {
-    const {output} = await mindMapPrompt(input);
-    if (!output) throw new Error("Mind map generation failed.");
-    return output;
-  }
-);
